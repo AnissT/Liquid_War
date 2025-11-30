@@ -1,0 +1,25 @@
+stages:
+  - build
+  - test
+
+# Étape 1 : compilation
+build_job:
+  stage: build
+  image: gradle:9.2.1-jdk21  # Docker avec Gradle + JDK 21
+  script:
+    - ./gradlew build  # compile le projet et construit le JAR
+  artifacts:
+    paths:
+      - build/libs/  # optionnel : conserve le JAR généré
+
+# Étape 2 : tests unitaires
+test_job:
+  stage: test
+  image: gradle:9.2.1-jdk21
+  script:
+    - ./gradlew test  # lance les tests JUnit
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - build/test-results/test/*.xml
