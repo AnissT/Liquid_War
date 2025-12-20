@@ -7,15 +7,18 @@ import java.util.HashSet;
 /**
  * Représente un joueur dans le jeu Liquid War.
  * <p>
- * Chaque joueur possède une équipe de soldats (Soldier) et un objectif (target) 
- * qu'il peut déplacer librement sur la carte. La classe fournit des méthodes pour 
+ * Chaque joueur possède une équipe de particules (Particule), un objectif (target)   
+ * qu'il peut déplacer librement sur la carte, ainsi qu'une couleur d'équipe. La classe fournit des méthodes pour 
  * gérer l'équipe et accéder/modifier la cible.
  * </p>
  */
 public class Player {
 
-    private Set<Soldier> team; 
+    private Set<Particule> team; 
     private Point target; 
+    private TeamColor teamColor;
+
+    
 
     /**
      * Initialise un joueur avec une équipe vide et une cible à la position (0,0).
@@ -23,14 +26,15 @@ public class Player {
     public Player() {
         this.team = new HashSet<>(); 
         this.target = new Point(0,0); 
+        this.teamColor = null;
     }
 
     /**
-     * Retourne l'ensemble des soldats appartenant au joueur.
+     * Retourne l'ensemble des particules appartenant au joueur.
      *
-     * @return l'ensemble des soldats
+     * @return l'ensemble des particules
      */
-    public Set<Soldier> getTeam() {
+    public Set<Particule> getTeam() {
         return team;
     }
 
@@ -44,11 +48,11 @@ public class Player {
     }
 
     /**
-     * Modifie l'ensemble des soldats du joueur.
+     * Modifie l'ensemble des particules du joueur.
      *
-     * @param team le nouvel ensemble de soldats
+     * @param team le nouvel ensemble de particules
      */
-    public void setTeam(Set<Soldier> team) {
+    public void setTeam(Set<Particule> team) {
         this.team = team;
     }
 
@@ -62,21 +66,56 @@ public class Player {
     }
 
     /**
-     * Ajoute un soldat à l'équipe du joueur.
+     * Ajoute une particule à l'équipe du joueur.
      *
-     * @param soldier le soldat à ajouter
+     * @param particule la particule à ajouter
      */
-    public void addSoldier(Soldier soldier) {
-        this.team.add(soldier); 
+    public void addParticule(Particule particule) {
+        if (particule.getTeam() != this.teamColor) {
+            particule.setTeam(this.teamColor); 
+        }
+        this.team.add(particule); 
     }   
 
     /**
-     * Supprime un soldat de l'équipe du joueur.
+     * Supprime une particule de l'équipe du joueur.
      *
-     * @param soldier le soldat à supprimer
+     * @param particule la particule à supprimer
      */
-    public void removeSoldier(Soldier soldier) {
-        this.team.remove(soldier); 
+    public void removeParticule(Particule particule) {
+        this.team.remove(particule); 
     }
+
+    /**
+     * Retourne la couleur de l'équipe du joueur.
+     *
+     * @return la couleur de l'équipe
+     */ 
+    public TeamColor getTeamColor() {
+        return teamColor;
+    }
+
+    /**
+     * Modifie la couleur de l'équipe du joueur.
+     *
+     * @param teamColor la nouvelle couleur de l'équipe
+     */
+    public void setTeamColor(TeamColor teamColor) {
+        this.teamColor = teamColor;
+    }
+
+    /**
+     * Vérifie que toutes les particules de l'équipe correspondent à la couleur d'équipe du joueur.
+     *
+     * @return true si toutes les particules sont cohérentes avec la couleur d'équipe, false sinon
+     */
+    public boolean checkTeamConsistency() {
+    for (Particule p : team) {
+        if (p.getTeam() != this.teamColor) return false;
+    }
+    return true;
+}
+
+
     
 }

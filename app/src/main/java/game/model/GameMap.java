@@ -12,7 +12,7 @@ import java.util.List;
  * vérifier si une position est libre ou valide, récupérer les tuiles voisines, et gérer les joueurs.
  * </p>
  */
-public class Map {
+public class GameMap {
     private int width; 
     private int height; 
     private Tile[][] grid; 
@@ -25,7 +25,7 @@ public class Map {
      * @param width  la largeur de la carte
      * @param height la hauteur de la carte
      */
-    public Map(int width, int height) {
+    public GameMap(int width, int height) {
         this.width = width;
         this.height = height;
         this.grid = new Tile[width][height];

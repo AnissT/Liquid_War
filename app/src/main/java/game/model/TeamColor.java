@@ -5,7 +5,7 @@ package game.model;
  * Chaque couleur correspond à une équipe et est utilisée pour identifier les particules.
  */
 
-public enum Color {
+public enum TeamColor {
     RED,
     GREEN,
     BLUE,

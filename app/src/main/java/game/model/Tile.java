@@ -5,7 +5,8 @@ import java.awt.Point;
 /**
  * Représente une tuile sur la carte du jeu Liquid War.
  * <p>
- * Chaque tuile a une position (x, y) et un type (vide, mur, occupée). 
+ * Chaque tuile a une position (x, y) et un type (vide, mur, occupée), ainsi qu'une particule
+ * occupant éventuellement présente sur la tuile.   
  * Cette classe fournit des méthodes pour obtenir et modifier la position et le type,
  * ainsi que pour vérifier si la tuile est accessible, occupée ou vide.
  * </p>
@@ -14,16 +15,19 @@ public class Tile {
     
     private Point position; 
     private TileType type; 
+    private Particule occupant;
 
     /**
      * Initialise une tuile avec une position et un type spécifiés.
      *
      * @param position la position de la tuile sur la carte
-     * @param type     le type de la tuile (EMPTY, WALL, OCCUPIED)
+     * @param type     le type de la tuile (EMPTY, WALL, OCCUPIED)      
+     * @param occupant la particule occupant la tuile (peut être null)
      */
     public Tile(Point position, TileType type) {
         this.position = position;
         this.type = type;
+        this.occupant = null;
     }
 
     /**
@@ -77,7 +81,7 @@ public class Tile {
      * @return true si la tuile est occupée, false sinon
      */
     public boolean isOccupied() {
-        return this.type == TileType.OCCUPIED;
+        return this.type == TileType.OCCUPIED && this.occupant != null;
     }
 
     /**
@@ -86,7 +90,33 @@ public class Tile {
      * @return true si la tuile est vide, false sinon
      */
     public boolean isEmpty() {
-        return this.type == TileType.EMPTY;
+        return this.type == TileType.EMPTY && this.occupant == null; 
+    }
+
+    /**
+     * Retourne la particule occupant la tuile.
+     *
+     * @return la particule occupant la tuile, ou null si aucune
+     */
+    public Particule getOccupant() {
+        return occupant;
+    }
+
+    /**
+     * Définit la particule occupant la tuile.
+     *
+     * @param occupant la particule à définir
+     */
+    public void setOccupant(Particule occupant) {
+        this.occupant = occupant;   
+        this.type = (occupant != null) ? TileType.OCCUPIED : TileType.EMPTY;
+    }
+    
+    /**
+     * Vide la tuile en supprimant toute particule et en la définissant comme vide.
+     */
+    public void clear() {
+    this.occupant = null;
+    this.type = TileType.EMPTY;
     }
 }
-

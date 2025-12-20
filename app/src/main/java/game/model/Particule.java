@@ -12,10 +12,10 @@ import java.awt.Point;
  *
  * @param <C> le type représentant la couleur/équipe du soldat
  */
-public class Soldier<C extends Color> {
+public class Particule {
 
     private int energy; 
-    private C team; 
+    private TeamColor team; 
     private Point currentPosition; 
 
     /**
@@ -25,7 +25,7 @@ public class Soldier<C extends Color> {
      * @param team            l'équipe du soldat
      * @param currentPosition la position actuelle du soldat sur la carte
      */
-    public Soldier(int energy, C team, Point currentPosition) {
+    public Particule(int energy, TeamColor team, Point currentPosition) {
         this.energy = energy;
         this.team = team;
         this.currentPosition = currentPosition;
@@ -45,7 +45,7 @@ public class Soldier<C extends Color> {
      *
      * @return l'équipe
      */
-    public C getTeam() {
+    public TeamColor getTeam() {
         return team;
     }
 
@@ -72,7 +72,7 @@ public class Soldier<C extends Color> {
      *
      * @param team la nouvelle équipe
      */
-    public void setTeam(C team) {
+    public void setTeam(TeamColor team) {
         this.team = team;
     }
 
@@ -117,7 +117,7 @@ public class Soldier<C extends Color> {
      *
      * @param newTeam l'équipe vers laquelle le soldat est converti
      */
-    public void convertTo(C newTeam) {
+    public void convertTo(TeamColor newTeam) {
         this.team = newTeam; 
     }
 }
