@@ -25,13 +25,13 @@ class TileTest {
     }
 
     /**
-     * Teste la méthode isWalkable().
+     * Teste la méthode isNotWall().
      */
     @Test
-    void testIsWalkable() {
-        assertTrue(emptyTile.isWalkable(), "Une tuile vide doit être marchable");
-        assertFalse(wallTile.isWalkable(), "Un mur ne doit pas être marchable");
-        assertTrue(occupiedTile.isWalkable(), "Une tuile occupée doit être marchable");
+    void testIsWall() {
+        assertTrue(emptyTile.isNotWall(), "Une tuile vide doit être marchable");
+        assertFalse(wallTile.isNotWall(), "Un mur ne doit pas être marchable");
+        assertTrue(occupiedTile.isNotWall(), "Une tuile occupée doit être marchable");
     }
 
     /**

@@ -69,9 +69,9 @@ public class Tile {
     /**
      * Vérifie si la tuile peut être traversée (n'est pas un mur).
      *
-     * @return true si la tuile est marchable, false sinon
+     * @return true si la tuile est un mur , false sinon
      */
-    public boolean isWalkable() {
+    public boolean isNotWall() {
         return this.type != TileType.WALL;
     }
 
@@ -116,7 +116,37 @@ public class Tile {
      * Vide la tuile en supprimant toute particule et en la définissant comme vide.
      */
     public void clear() {
-    this.occupant = null;
-    this.type = TileType.EMPTY;
+        this.occupant = null;
+        this.type = TileType.EMPTY;
     }
+
+
+/**
+ * Vérifie si la tuile est marchable pour un joueur donné en utilisant le gradient.
+ *
+ * Une tuile est marchable si :
+ * - elle est vide
+ * - ou elle est occupée par une particule ennemie
+ * Les murs et les particules alliées bloquent la progression.
+ *
+ * @param player le joueur pour lequel on vérifie la marchabilité
+ * @return true si la tuile est marchable, false sinon
+ */
+public boolean isWalkableForGradient(Player player){
+
+    // Mur : non marchable
+    if (!this.isNotWall()) {
+        return false;
+    }
+
+    // Vide : marchable
+    if (this.isEmpty()) {
+        return true;
+    }
+
+    // Occupée : marchable seulement si particule ennemie
+    Particule particule = this.getOccupant();
+    return particule != null && particule.getTeam() != player.getTeamColor();
+}
+
 }
