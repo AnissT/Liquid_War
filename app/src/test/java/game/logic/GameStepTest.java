@@ -63,7 +63,9 @@ public class GameStepTest {
         blue.addParticule(victim);
         map.getTileAt(new Point(0, 0)).setOccupant(attacker);
         map.getTileAt(new Point(1, 0)).setOccupant(victim);
+        int countBefore = red.getTeam().size() + blue.getTeam().size();
         new GameStep().step(map, List.of(red, blue));
+        assertEquals(countBefore, red.getTeam().size() + blue.getTeam().size(), "Le nombre total de particules doit rester constant");
         assertEquals(TeamColor.RED, victim.getTeam(), "La particule doit être convertie");
         assertTrue(red.getTeam().contains(victim), "Elle doit être dans l'équipe rouge");
         assertFalse(blue.getTeam().contains(victim), "Elle doit être retirée de l'équipe bleue");
