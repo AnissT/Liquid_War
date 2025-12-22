@@ -20,7 +20,7 @@ class TileTest {
         emptyTile = new Tile(new Point(0, 0), TileType.EMPTY);
         wallTile = new Tile(new Point(1, 0), TileType.WALL);
         particule = new Particule(10, TeamColor.RED, new Point(2,0));
-        occupiedTile = new Tile(new Point(2,0), TileType.OCCUPIED);
+        occupiedTile = new Tile(new Point(2,0), TileType.EMPTY);
         occupiedTile.setOccupant(particule);
     }
 
@@ -74,5 +74,18 @@ class TileTest {
         occupiedTile.clear();
         assertNull(occupiedTile.getOccupant(), "Après clear, il ne doit y avoir aucun occupant");
         assertTrue(occupiedTile.isEmpty(), "Après clear, la tuile doit être vide");
+    }
+
+    @Test
+    void setTypeWallClearsOccupant() {
+        Tile t = new Tile(new Point(0,0), TileType.EMPTY);
+        Particule p = new Particule(5, TeamColor.BLUE, new Point(0,0));
+        t.setOccupant(p);
+        assertTrue(t.isOccupied());
+        assertNotNull(t.getOccupant());
+        t.setType(TileType.WALL);
+        assertNull(t.getOccupant());
+        assertEquals(TileType.WALL, t.getType());
+        assertFalse(t.isOccupied());
     }
 }

@@ -94,7 +94,7 @@ public class GameMap {
      */
     public boolean isFree(Point position) {
         Tile tile = getTileAt(position); 
-        return tile.getType() == TileType.EMPTY; 
+        return tile.isEmpty(); 
     }
 
     /**

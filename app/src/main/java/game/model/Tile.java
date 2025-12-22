@@ -64,12 +64,15 @@ public class Tile {
      */
     public void setType(TileType type) {
         this.type = type;
+        if(type == TileType.WALL || type == TileType.EMPTY) {
+            this.occupant = null;
+        }
     }   
 
     /**
      * Vérifie si la tuile peut être traversée (n'est pas un mur).
      *
-     * @return true si la tuile est un mur , false sinon
+     * @return true si la tuile n'est pas un mur , false sinon
      */
     public boolean isNotWall() {
         return this.type != TileType.WALL;

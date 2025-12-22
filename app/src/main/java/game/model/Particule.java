@@ -90,7 +90,7 @@ public class Particule {
      *
      * @param amount le montant à soustraire
      */
-    void decreaseEnergy(int amount) {
+    public void decreaseEnergy(int amount) {
         this.energy -= amount; 
     }
 
@@ -99,7 +99,7 @@ public class Particule {
      *
      * @param amount le montant à ajouter
      */
-    void increaseEnergy(int amount) {
+    public void increaseEnergy(int amount) {
         this.energy += amount; 
     }
 
@@ -108,7 +108,7 @@ public class Particule {
      *
      * @return true si l'énergie est supérieure à 0, false sinon
      */
-    boolean isAlive() {
+    public boolean isAlive() {
         return this.energy > 0;
     }
 
