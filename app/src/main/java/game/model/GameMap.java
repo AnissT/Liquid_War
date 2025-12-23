@@ -87,10 +87,10 @@ public class GameMap {
     }
 
     /**
-     * Vérifie si une tuile à la position donnée est libre (de type EMPTY).
+     * Vérifie si une tuile à la position donnée est libre (de type EMPTY et aucun occupant).
      *
      * @param position la position à vérifier
-     * @return true si la tuile est libre, false sinon
+     * @return {@code true} si la tuile est libre, {@code false} sinon
      */
     public boolean isFree(Point position) {
         Tile tile = getTileAt(position); 
@@ -100,6 +100,9 @@ public class GameMap {
     /**
      * Retourne la liste des tuiles voisines (haut, bas, gauche, droite) d'une position donnée.
      * Les tuiles en dehors de la carte sont exclues.
+     * <p>
+     * Ordre des voisins renvoyés : droite, gauche, bas, haut.
+     * </p>
      *
      * @param c la position dont on veut les voisins
      * @return la liste des tuiles voisines

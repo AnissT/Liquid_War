@@ -5,12 +5,10 @@ import java.awt.Point;
 /**
  * Représente un soldat dans le jeu Liquid War.
  * <p>
- * Chaque soldat appartient à une équipe (team), possède une énergie et se trouve à une
+ * Chaque soldat appartient à une équipe ({@link TeamColor}), possède une énergie et se trouve à une
  * position spécifique sur la carte. Cette classe fournit des méthodes pour gérer
  * l'énergie, vérifier si le soldat est vivant et changer d'équipe.
  * </p>
- *
- * @param <C> le type représentant la couleur/équipe du soldat
  */
 public class Particule {
 
@@ -106,7 +104,7 @@ public class Particule {
     /**
      * Vérifie si le soldat est encore vivant.
      *
-     * @return true si l'énergie est supérieure à 0, false sinon
+     * @return {@code true} si l'énergie est supérieure à 0, {@code false} sinon
      */
     public boolean isAlive() {
         return this.energy > 0;

@@ -15,12 +15,16 @@ import java.util.*;
  *   <li>fait agir chaque particule une fois (déplacement, attaque, transfert) selon les règles ;</li>
  *   <li>garantit les invariants testés : nombre de particules constant, énergie totale conservée.</li>
  * </ul>
- * </p>
  * <p>
  * L'ordre d'itération des particules est rendu déterministe (tri) afin de stabiliser les tests.
- * </p>
  */
 public final class GameStep {
+
+    /**
+     * Classe utilitaire : pas d'instances.
+     */
+    private GameStep() {}
+
     /**
      * Exécute un tick complet : calcule les gradients pour chaque joueur puis applique
      * les règles d'action (déplacement/attaque/transfert) pour chaque particule.
@@ -29,7 +33,7 @@ public final class GameStep {
      * @param players la liste des joueurs participants
      * @throws IllegalArgumentException si un joueur a une {@code teamColor} non initialisée
      */
-    public void step(GameMap map, List<Player> players) {
+    public static void step(GameMap map, List<Player> players) {
         Map<TeamColor, int[][]> gradients = new HashMap<>();
         Map<TeamColor, Player> byColor = new HashMap<>();
         for (Player p : players) {
@@ -72,7 +76,7 @@ public final class GameStep {
      * @param p la particule à faire agir
      * @param grad gradient de l'équipe de {@code p} (matrice de distances vers la cible)
      */
-    private void actOne(GameMap map, Player owner, Map<TeamColor, Player> byColor, Particule p, int[][] grad) {
+    private static void actOne(GameMap map, Player owner, Map<TeamColor, Player> byColor, Particule p, int[][] grad) {
         Point pos = p.getCurrentPosition();
         if (!map.isInsideMap(pos)) {
             return;
@@ -149,7 +153,7 @@ public final class GameStep {
      * @param minG valeur minimale du gradient parmi les voisins
      * @return true si {@code t} est une direction principale (gradient minimal) et n'est pas un mur
      */
-    private boolean isPrincipal(Tile t, int[][] grad, int minG) {
+    private static boolean isPrincipal(Tile t, int[][] grad, int minG) {
         if (!t.isNotWall()) {
             return false;
         }
@@ -163,7 +167,7 @@ public final class GameStep {
      * @param curG gradient de la tuile courante
      * @return true si {@code t} est une bonne direction (strictement plus proche de la cible) et n'est pas un mur
      */
-    private boolean isGood(Tile t, int[][] grad, int curG) {
+    private static boolean isGood(Tile t, int[][] grad, int curG) {
         if (!t.isNotWall()) {
             return false;
         }
@@ -177,7 +181,7 @@ public final class GameStep {
      * @param curG gradient de la tuile courante
      * @return true si {@code t} est une direction acceptable (même distance) et n'est pas un mur
      */
-    private boolean isAcceptable(Tile t, int[][] grad, int curG) {
+    private static boolean isAcceptable(Tile t, int[][] grad, int curG) {
         if (!t.isNotWall()) {
             return false;
         }
@@ -190,7 +194,7 @@ public final class GameStep {
      * @param owner joueur propriétaire de la particule active
      * @return true si la tuile est occupée par une particule ennemie
      */
-    private boolean isEnemy(Tile t, Player owner) {
+    private static boolean isEnemy(Tile t, Player owner) {
         return t.isOccupied() && (t.getOccupant().getTeam() != owner.getTeamColor());
     }
 
@@ -199,7 +203,7 @@ public final class GameStep {
      * @param owner joueur propriétaire de la particule active
      * @return true si la tuile est occupée par une particule alliée
      */
-    private boolean isAlly(Tile t, Player owner) {
+    private static boolean isAlly(Tile t, Player owner) {
         return t.isOccupied() && (t.getOccupant().getTeam() == owner.getTeamColor());
     }
 
@@ -211,7 +215,7 @@ public final class GameStep {
      * @param from tuile de départ (sera vidée)
      * @param to tuile d'arrivée (sera occupée)
      */
-    private void move(Particule p, Tile from, Tile to) {
+    private static void move(Particule p, Tile from, Tile to) {
         from.clear();
         to.setOccupant(p);
         p.setCurrentPosition(new Point(to.getPosition())); // on donne une copie
@@ -229,7 +233,7 @@ public final class GameStep {
      * @param attacker particule attaquante
      * @param victim particule victime (peut être null)
      */
-    private void attack(Map<TeamColor, Player> byColor, Player attackerOwner, Particule attacker, Particule victim) {
+    private static void attack(Map<TeamColor, Player> byColor, Player attackerOwner, Particule attacker, Particule victim) {
         if (victim == null || attacker == null || attackerOwner == null) {
             return;
         }
@@ -256,7 +260,7 @@ public final class GameStep {
      * @param from donneur
      * @param to receveur
      */
-    private void transfer(Particule from, Particule to) {
+    private static void transfer(Particule from, Particule to) {
         if (from == null || to == null) {
             return;
         }

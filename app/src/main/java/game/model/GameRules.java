@@ -1,16 +1,49 @@
 package game.model;
 
 /**
- * Constantes et règles d'énergie du jeu.
+ * Regroupe les constantes et règles liées à l'énergie dans le jeu Liquid War.
+ * <p>
+ * Cette classe centralise les paramètres (minimum/maximum, quantités d'attaque et de transfert)
+ * afin de rendre la logique de jeu cohérente et facilement ajustable.
+ * </p>
  */
 public final class GameRules {
-    public static final int MIN_ENERGY = 1; // si l'energie d'une particule tombe en-dessous de ce seuil, elle est convertie
+    /**
+     * Énergie minimale d'une particule.
+     * <p>
+     * Si l'énergie d'une particule devient strictement inférieure à cette valeur après une attaque,
+     * la particule est convertie vers l'équipe de l'attaquant.
+     * </p>
+     */
+    public static final int MIN_ENERGY = 1;
+    /**
+     * Énergie maximale d'une particule (seuil utilisé pour limiter les transferts).
+     */
     public static final int MAX_ENERGY = 10;
-    public static final int ATTACK_AMOUNT = 1; // énergie volée
-    public static final int TRANSFER_AMOUNT = 1; // énergie donnée
+    /**
+     * Quantité d'énergie volée lors d'une attaque.
+     */
+    public static final int ATTACK_AMOUNT = 1;
+    /**
+     * Quantité d'énergie donnée lors d'un transfert entre alliés.
+     */
+    public static final int TRANSFER_AMOUNT = 1;
 
     private GameRules() {}
 
+    /**
+     * Indique si un transfert d'énergie de {@code from} vers {@code to} est autorisé.
+     * <p>
+     * Convention utilisée :
+     * <ul>
+     *   <li>le donneur ne transfère que s'il reste au-dessus de {@link #MIN_ENERGY} ;</li>
+     *   <li>le receveur ne dépasse pas {@link #MAX_ENERGY}.</li>
+     * </ul>
+     *
+     * @param from particule donneuse
+     * @param to particule receveuse
+     * @return {@code true} si le transfert peut être effectué, {@code false} sinon
+     */
     public static boolean canTransfer(Particule from, Particule to) {
         return from.getEnergy() > MIN_ENERGY && to.getEnergy() < MAX_ENERGY;
     }
