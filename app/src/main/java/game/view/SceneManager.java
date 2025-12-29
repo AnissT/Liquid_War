@@ -12,9 +12,7 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.scene.text.Font;
 import javafx.scene.paint.Color;
-import javafx.util.Duration;
-import javafx.animation.RotateTransition;
-import javafx.animation.Interpolator;
+
 
 
 /**
@@ -38,13 +36,10 @@ import javafx.animation.Interpolator;
  */
 public class SceneManager {
 
-    /** Instance unique du SceneManager */
     private static SceneManager instance;
 
-    /** Fenêtre principale du jeu */
     private Stage primaryStage;
 
-    /** Police rétro/futuriste utilisée partout */
     private Font retroFont;
 
     /**
@@ -54,7 +49,7 @@ public class SceneManager {
      */
     private SceneManager(Stage stage) {
         this.primaryStage = stage;
-        this.primaryStage.setResizable(false); // Fenêtre non redimensionnable
+        this.primaryStage.setResizable(false); 
 
         // Charger la police Orbitron depuis resources/fonts
         retroFont = Font.loadFont(
@@ -77,41 +72,20 @@ public class SceneManager {
         return instance;
     }
 
-    /**
-     * Affiche la scène principale avec les 4 boutons verticaux :
-     * Jouer, Options, Aide, Quitter.
-     */
-    public void showMainMenu() {
-    VBox menuBox = new VBox(40);
-    menuBox.setStyle("-fx-alignment: center; -fx-background-color: linear-gradient(to bottom, #000000ff, #000000ff); -fx-padding: 50;");
-
-    // TITRE ANIMÉ
-    Label title = new Label("Liquid War");
-    title.setFont(Font.font("Orbitron", 80)); // police futuriste / retro
-    title.setTextFill(Color.MEDIUMORCHID);
-
-    // BOUTONS NÉON
-    Button playBtn = createNeonButton("Jouer");
-    Button optionsBtn = createNeonButton("Options");
-    Button helpBtn = createNeonButton("Aide");
-    Button quitBtn = createNeonButton("Quitter");
-
-    playBtn.setOnAction(e -> showStartMenu());
-    optionsBtn.setOnAction(e -> showOptionsMenu());
-    helpBtn.setOnAction(e -> showHelpScene());
-    quitBtn.setOnAction(e -> primaryStage.close());
-
-    menuBox.getChildren().addAll(title, playBtn, optionsBtn, helpBtn, quitBtn);
-
-    Scene scene = new Scene(menuBox, 1300, 800);
-    
-    primaryStage.setScene(scene);
-    primaryStage.show();
-}
-
 
     /**
-     * Crée un bouton style néon / rétro arcade avec police rétro
+     * Crée et retourne un bouton JavaFX avec un style néon rétro.
+     * <p>
+     * Le bouton utilise une police rétro, un fond transparent,
+     * une bordure et un texte cyan, ainsi qu’un effet lumineux
+     * jaune au survol de la souris.
+     * <p>
+     * Cette méthode centralise la création des boutons afin
+     * d’assurer une cohérence visuelle dans toutes les scènes
+     * du jeu.
+     *
+     * @param text le texte à afficher sur le bouton
+     * @return un bouton stylisé prêt à être utilisé
      */
     private Button createNeonButton(String text) {
         Button btn = new Button(text);
@@ -168,7 +142,7 @@ public class SceneManager {
     * @param box Le ComboBox à styliser
     */
     private <T> void styleComboBox(ComboBox<T> box) {
-        box.setStyle(
+       box.setStyle(
             "-fx-font-family: 'Courier New';" +
             "-fx-font-size: 24px;" +
             "-fx-background-color: black;" +
@@ -202,15 +176,82 @@ public class SceneManager {
             @Override
             protected void updateItem(T item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty ? null : item.toString());
-                setTextFill(Color.CYAN);
-                setStyle("-fx-background-color: black;");
+            
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(item.toString());
+                    setTextFill(Color.CYAN);
+                
+                    // Style par défaut (jamais jaune)
+                    setStyle(
+                        "-fx-background-color: black;" +
+                        "-fx-border-color: transparent;"
+                    );
+                
+                    // Jaune UNIQUEMENT au survol
+                    setOnMouseEntered(e -> setStyle(
+                        "-fx-background-color: black;" +
+                        "-fx-border-color: yellow;" +
+                        "-fx-border-width: 2;"
+                    ));
+                
+                    setOnMouseExited(e -> setStyle(
+                        "-fx-background-color: black;" +
+                        "-fx-border-color: transparent;"
+                    ));
+                }
             }
         });
-
+ 
         box.setButtonCell(box.getCellFactory().call(null));
     }
 
+
+    /**
+     * Affiche la scène principale du jeu Liquid War.
+     *
+     * <p>La scène comprend :</p>
+     * <ul>
+     *     <li>Un titre "Liquid War" en police rétro/futuriste et couleur violet moyen</li>
+     *     <li>Quatre boutons verticaux stylisés néon :
+     *         <ul>
+     *             <li>"Jouer" : ouvre la scène de configuration de la partie</li>
+     *             <li>"Options" : ouvre le menu des options</li>
+     *             <li>"Aide" : affiche les règles du jeu</li>
+     *             <li>"Quitter" : ferme le jeu</li>
+     *         </ul>
+     *     </li>
+     * </ul>
+     *
+     * <p>La mise en page utilise un VBox centré avec un espacement vertical et un fond en dégradé noir.</p>
+    */
+    public void showMainMenu() {
+        VBox menuBox = new VBox(40);
+        menuBox.setStyle("-fx-alignment: center; -fx-background-color: linear-gradient(to bottom, #000000ff, #000000ff); -fx-padding: 50;");
+
+        Label title = new Label("Liquid War");
+        title.setFont(Font.font("Orbitron", 80)); 
+        title.setTextFill(Color.MEDIUMORCHID);
+
+        Button playBtn = createNeonButton("Jouer");
+        Button optionsBtn = createNeonButton("Options");
+        Button helpBtn = createNeonButton("Aide");
+        Button quitBtn = createNeonButton("Quitter");
+
+        playBtn.setOnAction(e -> showStartMenu());
+        optionsBtn.setOnAction(e -> showOptionsMenu());
+        helpBtn.setOnAction(e -> showHelpScene());
+        quitBtn.setOnAction(e -> primaryStage.close());
+
+        menuBox.getChildren().addAll(title, playBtn, optionsBtn, helpBtn, quitBtn);
+
+        Scene scene = new Scene(menuBox, 1300, 800);
+        
+        primaryStage.setScene(scene);
+        primaryStage.show();
+    }
 
        /**
     * Affiche la scène de configuration de la partie.
@@ -249,7 +290,6 @@ public class SceneManager {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: linear-gradient(to bottom, #000000, #0a0a0a); -fx-padding: 30;");
 
-        // ----- TITRE EN HAUT -----
         Label title = new Label("Configurer la partie");
         title.setFont(Font.font(retroFont.getName(), 60));
         title.setTextFill(Color.CYAN);
@@ -257,11 +297,9 @@ public class SceneManager {
         BorderPane.setAlignment(title, Pos.CENTER);
         root.setTop(title);
 
-        // ----- CONTENU CENTRE -----
         VBox centerBox = new VBox(25);
         centerBox.setAlignment(Pos.CENTER);
 
-        // --- Nombre de joueurs et bouton Local ---
         HBox playersRow = new HBox(20);
         playersRow.setAlignment(Pos.CENTER);
 
@@ -271,15 +309,14 @@ public class SceneManager {
 
         ComboBox<Integer> numPlayersBox = new ComboBox<>();
         numPlayersBox.getItems().addAll(2, 3, 4);
-        numPlayersBox.setValue(2);
+        numPlayersBox.setValue(4);
         styleComboBox(numPlayersBox);
 
         Button localBtn = createNeonButton("Local");
-        localBtn.setDisable(true); // activé seulement si 2 joueurs
+        localBtn.setDisable(true); 
         numPlayersBox.setOnAction(e -> localBtn.setDisable(numPlayersBox.getValue() != 2));
         playersRow.getChildren().addAll(playersLabel, numPlayersBox, localBtn);
 
-        // --- Couleurs des joueurs ---
         VBox colorsBox = new VBox(10);
         colorsBox.setAlignment(Pos.CENTER);
 
@@ -380,7 +417,7 @@ public class SceneManager {
 
         backBtn.setOnAction(e -> showMainMenu());
         startBtn.setOnAction(e -> {
-            // TODO : démarrer le jeu avec la configuration
+            // TODO : démarrer le jeu avec la configuration, vers la scène de jeu
         });
 
         bottomRow.getChildren().addAll(backBtn, startBtn);
@@ -409,7 +446,6 @@ public class SceneManager {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: black; -fx-padding: 20;");
 
-        // ----- TITRE CENTRÉ EN HAUT -----
         Label title = new Label("Options");
         title.setFont(Font.font(retroFont.getName(), 60));
         title.setTextFill(Color.CYAN);
@@ -417,11 +453,9 @@ public class SceneManager {
         BorderPane.setAlignment(title, Pos.CENTER);
         root.setTop(title);
 
-        // ----- CONTENU AU CENTRE -----
         VBox centerBox = new VBox(30);
         centerBox.setAlignment(Pos.CENTER);
 
-        // --- Choix de la taille de la carte ---
         HBox sizeRow = new HBox(20);
         sizeRow.setAlignment(Pos.CENTER);
         Label sizeLabel = new Label("Taille de la carte :");
@@ -431,10 +465,9 @@ public class SceneManager {
         ComboBox<String> sizeBox = new ComboBox<>();
         sizeBox.getItems().addAll("Petite", "Moyenne", "Grande");
         sizeBox.setValue("Moyenne");
-        styleComboBox(sizeBox); // Méthode helper pour appliquer style néon et glow
+        styleComboBox(sizeBox); 
         sizeRow.getChildren().addAll(sizeLabel, sizeBox);
 
-        // --- Activation du son ---
         HBox soundRow = new HBox(20);
         soundRow.setAlignment(Pos.CENTER);
         Label soundLabel = new Label("Son :");
@@ -450,14 +483,12 @@ public class SceneManager {
         centerBox.getChildren().addAll(sizeRow, soundRow);
         root.setCenter(centerBox);
 
-        // ----- BOUTONS EN BAS -----
         HBox bottomRow = new HBox(35);
         bottomRow.setAlignment(Pos.CENTER);
 
         Button applyBtn = createNeonButton("Appliquer");
         Button backBtn = createNeonButton("Retour");
 
-        // Bouton Appliquer devient grisé après clic
         applyBtn.setOnAction(e -> {
             applyBtn.setDisable(true);
         });
@@ -472,7 +503,16 @@ public class SceneManager {
     }
 
     /**
-     * Affiche la scène Aide/Règles du jeu
+     * Affiche la scène Aide/Règles du jeu.
+     *
+     * <p>La scène contient :</p>
+     * <ul>
+     *     <li>Un titre "Règles du jeu" centré et en police rétro/futuriste</li>
+     *     <li>Le texte explicatif du jeu et des conseils stratégiques</li>
+     *     <li>Un bouton "Retour" pour revenir au menu principal</li>
+     * </ul>
+     *
+     * <p>Le fond est noir, le texte est gris clair et le bouton utilise le style néon du jeu.</p>
      */
     public void showHelpScene() {
         VBox root = new VBox(90);
@@ -511,8 +551,21 @@ public class SceneManager {
         primaryStage.show();
     }
 
-    /**
-     * Affiche la scène Pause
+        /**
+     * Affiche la scène de pause du jeu.
+     *
+     * <p>La scène contient :</p>
+     * <ul>
+     *     <li>Un fond noir et un espacement autour des éléments</li>
+     *     <li>Deux boutons néon centrés horizontalement :
+     *         <ul>
+     *             <li>"Reprendre" : pour reprendre la partie (action à définir)</li>
+     *             <li>"Retour au menu" : pour revenir au menu principal</li>
+     *         </ul>
+     *     </li>
+     * </ul>
+     *
+     * <p>Les boutons sont espacés de 20 pixels et utilisent le style néon/rétro du jeu.</p>
      */
     public void showPauseScene() {
         HBox root = new HBox(20);
@@ -522,7 +575,7 @@ public class SceneManager {
         Button resumeBtn = createNeonButton("Reprendre");
         Button menuBtn = createNeonButton("Retour au menu");
 
-        resumeBtn.setOnAction(e -> {});
+        resumeBtn.setOnAction(e -> {}); // à compléter  => reprendre la partie en cours
         menuBtn.setOnAction(e -> showMainMenu());
 
         root.getChildren().addAll(resumeBtn, menuBtn);
@@ -532,8 +585,22 @@ public class SceneManager {
         primaryStage.show();
     }
 
-    /**
-     * Affiche la scène de fin de partie
+     /**
+     * Affiche la scène de fin de partie.
+     *
+     * <p>La scène affiche :</p>
+     * <ul>
+     *     <li>Un titre "Partie terminée"</li>
+     *     <li>Le nom du joueur vainqueur avec sa couleur</li>
+     *     <li>Le temps écoulé de la partie</li>
+     *     <li>Deux boutons : "Retour au menu" et "Rejouer"</li>
+     * </ul>
+     *
+     * <p>Le fond est noir, le texte est coloré selon le thème néon/rétro du jeu.</p>
+     *
+     * @param winner Nom du joueur vainqueur
+     * @param color Couleur associée au vainqueur
+     * @param time Temps écoulé affiché sous forme de chaîne
      */
     public void showEndGameScene(String winner, Color color, String time) {
         VBox root = new VBox(10);
