@@ -1,3 +1,24 @@
+/**
+ * Fichier de configuration Gradle du projet Liquid War.
+ *
+ * <p>
+ * Ce fichier définit :
+ * <ul>
+ *     <li>Les plugins utilisés par le projet</li>
+ *     <li>Les dépendances nécessaires (JavaFX, JUnit)</li>
+ *     <li>La version de Java utilisée</li>
+ *     <li>La configuration JavaFX</li>
+ *     <li>La classe principale de l'application</li>
+ *     <li>La configuration des tests unitaires</li>
+ * </ul>
+ *
+ * <p>
+ * Le projet est une application JavaFX basée sur Java 21,
+ * utilisant Gradle comme outil de build.
+ * </p>
+ */
+
+
 plugins {
     id 'java'
     id 'application'
