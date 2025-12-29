@@ -42,8 +42,7 @@ javafx {
 
 
 application {
-    // Define the main class for the application.
-    mainClass = 'game.Main'
+    mainClass.set(providers.gradleProperty("mainClass").orElse("game.Main"))
 }
 
 tasks.named('test') {
