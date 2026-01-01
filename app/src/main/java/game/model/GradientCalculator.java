@@ -7,7 +7,10 @@ import java.util.Queue;
 /**
  * Classe pour calculer le gradient (distance à la cible) pour une équipe.
  */
-public class GradientCalculator {
+public final class GradientCalculator {
+
+    /** Classe utilitaire : pas d'instances. */
+    private GradientCalculator() {}
     
     /**
      * Calcule le gradient pour une équipe à partir de sa cible.

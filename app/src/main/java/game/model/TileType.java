@@ -8,7 +8,7 @@ package game.model;
  */
 
 public enum TileType {
-    EMPTY,
-    WALL,
-    OCCUPIED
+    /** Tuile vide. */ EMPTY,
+    /** Tuile mur. */ WALL,
+    /** Tuile occupée par une particule. */ OCCUPIED
 }

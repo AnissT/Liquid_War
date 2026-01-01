@@ -22,7 +22,6 @@ public class Tile {
      *
      * @param position la position de la tuile sur la carte
      * @param type     le type de la tuile (EMPTY, WALL, OCCUPIED)      
-     * @param occupant la particule occupant la tuile (peut être null)
      */
     public Tile(Point position, TileType type) {
         this.position = position;
@@ -59,17 +58,24 @@ public class Tile {
 
     /**
      * Modifie le type de la tuile.
+     * <p>
+     * Invariant : une tuile de type {@link TileType#WALL} ou {@link TileType#EMPTY} ne doit pas contenir
+     * d'occupant. Si on assigne l'un de ces types, l'occupant est donc supprimé.
+     * </p>
      *
      * @param type le nouveau type de la tuile
      */
     public void setType(TileType type) {
         this.type = type;
+        if(type == TileType.WALL || type == TileType.EMPTY) {
+            this.occupant = null;
+        }
     }   
 
     /**
      * Vérifie si la tuile peut être traversée (n'est pas un mur).
      *
-     * @return true si la tuile est un mur , false sinon
+     * @return {@code true} si la tuile n'est pas un mur , {@code false} sinon
      */
     public boolean isNotWall() {
         return this.type != TileType.WALL;
@@ -121,32 +127,34 @@ public class Tile {
     }
 
 
-/**
- * Vérifie si la tuile est marchable pour un joueur donné en utilisant le gradient.
- *
- * Une tuile est marchable si :
- * - elle est vide
- * - ou elle est occupée par une particule ennemie
- * Les murs et les particules alliées bloquent la progression.
- *
- * @param player le joueur pour lequel on vérifie la marchabilité
- * @return true si la tuile est marchable, false sinon
- */
-public boolean isWalkableForGradient(Player player){
+    /**
+     * Vérifie si la tuile est marchable pour un joueur donné lors du calcul du gradient.
+     * <p>
+     * Une tuile est marchable si :
+     * <ul>
+     *   <li>elle est vide ;</li>
+     *   <li>ou elle est occupée par une particule ennemie.</li>
+     * </ul>
+     * Les murs et les particules alliées bloquent la progression.
+     *
+     * @param player le joueur pour lequel on vérifie la marchabilité
+     * @return {@code true} si la tuile est marchable, {@code false} sinon
+     */
+    public boolean isWalkableForGradient(Player player){
 
-    // Mur : non marchable
-    if (!this.isNotWall()) {
-        return false;
+        // Mur : non marchable
+        if (!this.isNotWall()) {
+            return false;
+        }
+
+        // Vide : marchable
+        if (this.isEmpty()) {
+            return true;
+        }
+
+        // Occupée : marchable seulement si particule ennemie
+        Particule particule = this.getOccupant();
+        return particule != null && particule.getTeam() != player.getTeamColor();
     }
-
-    // Vide : marchable
-    if (this.isEmpty()) {
-        return true;
-    }
-
-    // Occupée : marchable seulement si particule ennemie
-    Particule particule = this.getOccupant();
-    return particule != null && particule.getTeam() != player.getTeamColor();
-}
 
 }

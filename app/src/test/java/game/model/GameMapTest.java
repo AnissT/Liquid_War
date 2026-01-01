@@ -49,8 +49,11 @@ class GameMapTest {
     @Test
     void testIsFree() {
         assertTrue(map.isFree(new Point(1,1)), "Une tuile vide doit être libre");
+        map.getTileAt(new Point(1,1)).setOccupant(new Particule(5, TeamColor.RED, new Point(1,1)));
+        assertFalse(map.isFree(new Point(1,1)), "Une tuile occupée ne doit pas être libre");
         map.setTileAt(new Point(1,1), TileType.WALL);
         assertFalse(map.isFree(new Point(1,1)), "Une tuile mur ne doit pas être libre");
+        assertNull(map.getTileAt(new Point(1,1)).getOccupant(), "Un mur ne doit pas avoir d'occupant");
     }
 
     /**
