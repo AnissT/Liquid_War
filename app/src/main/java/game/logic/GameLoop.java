@@ -1,6 +1,6 @@
 package game.logic;
 
-import game.logic.controller.TargetController;
+import game.controller.TargetController;
 import game.model.Player;
 import game.model.TeamColor;
 

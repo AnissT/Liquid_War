@@ -2,7 +2,7 @@ package game.ui;
 
 import game.logic.*;
 import game.logic.GameConfig.*;
-import game.logic.controller.HumanPointerController;
+import game.controller.HumanPointerController;
 import game.model.TeamColor;
 
 import javafx.animation.AnimationTimer;

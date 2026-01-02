@@ -2,7 +2,7 @@ package game.logic;
 
 import game.logic.GameConfig.ControlScheme;
 import game.logic.GameConfig.PlayerKind;
-import game.logic.controller.*;
+import game.controller.*;
 import game.model.*;
 
 import java.awt.Point;

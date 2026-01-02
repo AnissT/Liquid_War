@@ -1,6 +1,6 @@
 package game.logic;
 
-import game.logic.controller.FixedTargetAI;
+import game.controller.FixedTargetAI;
 import game.model.*;
 
 import java.awt.Point;

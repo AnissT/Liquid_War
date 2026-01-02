@@ -51,6 +51,8 @@ javafx {
 
 application {
     mainClass = 'game.view.TestSceneManager'
+   // mainClass.set(providers.gradleProperty("mainClass").orElse("game.Main"))
+
 }
 
 tasks.named('test') {

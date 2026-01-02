@@ -1,7 +1,7 @@
 package game.logic;
 
 import game.logic.GameConfig.*;
-import game.logic.controller.TargetController;
+import game.controller.TargetController;
 import game.model.*;
 
 import org.junit.jupiter.api.Test;

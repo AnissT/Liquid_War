@@ -11,6 +11,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.scene.text.Font;
+import game.view.GameScene;
 import javafx.scene.paint.Color;
 
 
@@ -42,6 +43,9 @@ public class SceneManager {
 
     private Font retroFont;
 
+    private GameScene currentGameScene;
+
+
     /**
      * Constructeur privé pour respecter le patron Singleton.
      * 
@@ -71,6 +75,22 @@ public class SceneManager {
         }
         return instance;
     }
+
+    /**
+     * Affiche la scène de jeu principale.
+     * <p>
+     * Crée une nouvelle GameScene si aucune partie n'est en cours,
+     * sinon reprend la partie existante. Utile pour démarrer ou
+     * reprendre le jeu depuis le menu pause.
+     * </p>
+     */
+    public void showGameScene() {
+        if (currentGameScene == null) {
+            currentGameScene = new GameScene(this);
+        }
+        primaryStage.setScene(currentGameScene.getScene());
+    }
+
 
 
     /**
@@ -279,7 +299,7 @@ public class SceneManager {
     *   <li>Les joueurs non utilisés sont automatiquement grisés et désactivés</li>
     *   <li>Chaque couleur choisie par un joueur devient indisponible pour les autres</li>
     * </ul>
-    * </p>
+    * 
     *
     * <p>
     * Cette scène utilise un style rétro/futuriste cohérent avec le reste du jeu
@@ -416,9 +436,8 @@ public class SceneManager {
         Button startBtn = createNeonButton("Démarrer");
 
         backBtn.setOnAction(e -> showMainMenu());
-        startBtn.setOnAction(e -> {
-            // TODO : démarrer le jeu avec la configuration, vers la scène de jeu
-        });
+        startBtn.setOnAction(e -> showGameScene());
+
 
         bottomRow.getChildren().addAll(backBtn, startBtn);
         root.setBottom(bottomRow);
@@ -575,8 +594,14 @@ public class SceneManager {
         Button resumeBtn = createNeonButton("Reprendre");
         Button menuBtn = createNeonButton("Retour au menu");
 
-        resumeBtn.setOnAction(e -> {}); // à compléter  => reprendre la partie en cours
-        menuBtn.setOnAction(e -> showMainMenu());
+            // Reprendre la partie en cours
+        resumeBtn.setOnAction(e -> showGameScene());
+        
+        // Retour au menu principal
+        menuBtn.setOnAction(e -> {
+            currentGameScene = null; // optionnel : on détruit la partie
+            showMainMenu();
+        });
 
         root.getChildren().addAll(resumeBtn, menuBtn);
 

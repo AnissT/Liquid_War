@@ -1,4 +1,4 @@
-package game.logic.controller;
+package game.controller;
 
 import game.logic.GameState;
 import game.model.GameMap;
