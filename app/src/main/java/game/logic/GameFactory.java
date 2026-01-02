@@ -8,10 +8,34 @@ import game.model.*;
 import java.awt.Point;
 import java.util.*;
 
+/**
+ * Fabrique (factory) de composants de jeu à partir d'une {@link GameConfig}.
+ * <p>
+ * Responsabilités principales :
+ * </p>
+ * <ul>
+ *   <li>Créer la carte ({@link GameMap}) aux dimensions demandées.</li>
+ *   <li>Instancier les joueurs ({@link Player}) et leurs cibles initiales.</li>
+ *   <li>Associer à chaque équipe un {@link TargetController} (humain ou IA).</li>
+ *   <li>Générer et placer les particules initiales sur la carte.</li>
+ * </ul>
+ * 
+ * <p>
+ * Cette classe est volontairement utilitaire (non instanciable).
+ * </p>
+ */
 public final class GameFactory {
+    /** Constructeur privé : classe utilitaire. */
     private GameFactory() {
     }
 
+    /**
+     * Détermine une position de cible initiale par défaut (coins de la carte), en fonction de l'index du joueur.
+     *
+     * @param map carte de jeu
+     * @param idx index du joueur (0, 1, 2, ...)
+     * @return position initiale de la cible du joueur
+     */
     private static Point defaultStartTarget(GameMap map, int idx) {
         int w = map.getWidth();
         int h = map.getHeight();
@@ -23,9 +47,20 @@ public final class GameFactory {
         };
     }
 
+    /**
+     * Construit le contrôleur de cible correspondant au type de joueur.
+     * <ul>
+     *   <li>Humain : {@link KeyboardTargetController} ou {@link HumanPointerController}</li>
+     *   <li>IA : contrôleur selon la difficulté</li>
+     * </ul>
+     *
+     * @param pc   configuration du joueur
+     * @param seed graine pour initialiser les IA nécessitant de l'aléatoire
+     * @return contrôleur associé à ce joueur
+     */
     private static TargetController buildController(GameConfig.PlayerConfig pc, long seed) {
         if (pc.kind() == PlayerKind.HUMAN) {
-            return (pc.controlscheme() == ControlScheme.KEYS) ? new KeyboardTargetController() : new HumanPointerController();
+            return (pc.controlScheme() == ControlScheme.KEYS) ? new KeyboardTargetController() : new HumanPointerController();
         }
         return switch (pc.difficulty()) {
             case EASY -> new FixedTargetAI();
@@ -34,6 +69,25 @@ public final class GameFactory {
         };
     }
 
+    /**
+     * Crée un état de jeu initial complet à partir de la configuration.
+     * <p>
+     * Cette méthode :
+     * </p>
+     * <ol>
+     *   <li>Crée la carte.</li>
+     *   <li>Crée les joueurs et leur affecte une cible initiale.</li>
+     *   <li>Associe un contrôleur à chaque équipe.</li>
+     *   <li>Place les particules de départ sur des cases libres.</li>
+     * </ol>
+     *
+     * @param config configuration de partie (provenant typiquement des menus)
+     * @return état de jeu initialisé
+     * @throws NullPointerException     si {@code config} est {@code null}
+     * @throws IllegalArgumentException si la configuration est incohérente (ex: trop de particules
+     *                                  par rapport à la taille de la carte)
+     * @throws IllegalStateException    si le placement aléatoire échoue à placer toutes les particules
+     */
     public static GameState create(GameConfig config) {
         GameMap map = new GameMap(config.width(), config.height());
         List<Player> players = new ArrayList<>();
@@ -44,13 +98,27 @@ public final class GameFactory {
             p.setTeamColor(pc.color());
             p.setTarget(defaultStartTarget(map, i));
             players.add(p);
-            controllers.put(pc.color(), buildController(pc, config.randomSeed() + 2));
+            controllers.put(pc.color(), buildController(pc, config.randomSeed() + i));
             i++;
         }
         spawnBasic(map, players, config.particlesPerPlayer(), config.randomSeed());
         return new GameState(map, players, controllers, 0L);
     }
 
+    /**
+     * Place des particules aléatoirement sur des cases libres de la carte.
+     * <p>
+     * Le placement est déterministe si {@code seed} est fixé.
+     * Chaque joueur reçoit exactement {@code perPlayer} particules.
+     * </p>
+     *
+     * @param map       carte de jeu à remplir
+     * @param players   joueurs à qui attribuer les particules
+     * @param perPlayer nombre de particules à générer pour chaque joueur
+     * @param seed      graine aléatoire pour le placement
+     * @throws IllegalArgumentException si {@code perPlayer * players.size()} dépasse le nombre de cases
+     * @throws IllegalStateException    si la boucle de placement n'arrive pas à placer toutes les particules
+     */
     private static void spawnBasic(GameMap map, List<Player> players, int perPlayer, long seed) {
         Random rnd = new Random(seed);
         int w = map.getWidth();
