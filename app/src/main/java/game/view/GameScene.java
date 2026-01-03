@@ -23,41 +23,61 @@ import java.util.List;
 
 /**
  * Scène principale du jeu Liquid War.
- * 
+ *
  * <p>
- * Cette classe gère :
+ * Cette classe est responsable :
  * <ul>
- *     <li>Le rendu du terrain de jeu et des particules sur un Canvas agrandi</li>
- *     <li>Un cadre visible autour du Canvas pour le distinguer du fond</li>
- *     <li>Le HUD : chrono et barres de progression des joueurs</li>
- *     <li>La logique du jeu via {@link GameState} et {@link GameLoop}</li>
- *     <li>La gestion de la pause (touche ESC)</li>
+ *   <li>De la création de l'interface graphique principale</li>
+ *   <li>De l'affichage du terrain de jeu sur un Canvas</li>
+ *   <li>De l'affichage du HUD (chrono et barres de progression)</li>
+ *   <li>Du lancement et de l'exécution de la boucle de jeu</li>
+ *   <li>De la gestion des entrées utilisateur (souris, clavier)</li>
  * </ul>
- * </p>
  */
 public class GameScene {
 
+    /** Scène JavaFX associée au jeu */
     private Scene scene;
+
+    /** Canvas principal sur lequel le jeu est dessiné */
     private Canvas canvas;
+
+    /** Temps de démarrage de la partie (pour le chrono) */
     private long startTime;
+
+    /** Label affichant le temps écoulé */
     private Label timeLabel;
+
+    /** Barres de progression des joueurs */
     private ProgressBar player1Bar, player2Bar, player3Bar, player4Bar;
 
-    /** Logique de jeu */
+    /** État logique courant du jeu */
     private GameState state;
+
+    /** Taille d'une case du jeu en pixels */
     private static final int CELL = 8;
 
     /**
-     * Crée la scène de jeu avec zone Canvas agrandie et cadre visible.
+     * Construit la scène principale du jeu.
      *
-     * @param sceneManager le {@link SceneManager} pour gérer la pause ou revenir au menu
+     * <p>
+     * Cette méthode :
+     * <ul>
+     *   <li>Crée le layout général (HUD + Canvas)</li>
+     *   <li>Initialise la configuration et l'état du jeu</li>
+     *   <li>Configure les contrôles utilisateur</li>
+     *   <li>Démarre la boucle de jeu via un AnimationTimer</li>
+     * </ul>
+     *
+     * @param sceneManager gestionnaire des scènes (pause, menu, etc.)
      */
     public GameScene(SceneManager sceneManager) {
 
+        // ----- Layout principal -----
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: black;");
 
-        // --------- HUD à gauche ---------
+        // ----- HUD à gauche -----
         VBox leftPanel = new VBox(20);
         leftPanel.setPrefWidth(260);
         leftPanel.setStyle("-fx-padding: 20;");
@@ -70,7 +90,7 @@ public class GameScene {
         timeLabel.setFont(Font.font("Orbitron", 26));
         timeLabel.setTextFill(Color.CYAN);
 
-        Label playersTitle = new Label("Contrôle");
+        Label playersTitle = new Label("Joueurs");
         playersTitle.setFont(Font.font("Orbitron", 22));
         playersTitle.setTextFill(Color.YELLOW);
 
@@ -90,16 +110,19 @@ public class GameScene {
 
         root.setLeft(leftPanel);
 
-        // --------- Canvas pour le jeu ---------
-        canvas = new Canvas(1000, 780); // Canvas agrandi
+        // ----- Canvas de jeu -----
+        canvas = new Canvas(1008, 780);
         root.setCenter(canvas);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        // --------- Initialisation de la partie ---------
+        int mapWidth  = (int) (canvas.getWidth()  / CELL);
+        int mapHeight = (int) (canvas.getHeight() / CELL);
+
+        // ----- Configuration et initialisation du jeu -----
         GameConfig config = new GameConfig(
-                100, 70,
+                mapWidth, mapHeight,
                 null,
-                400,
+                650,
                 123L,
                 false,
                 false,
@@ -108,11 +131,13 @@ public class GameScene {
                         new PlayerConfig(TeamColor.BLUE, PlayerKind.AI, Difficulty.MEDIUM, ControlScheme.MOUSE)
                 )
         );
+
         state = GameFactory.create(config);
 
-        // Contrôle souris pour joueur humain RED
+        // ----- Gestion de la souris pour le joueur humain -----
         var ctrl = state.getControllers().get(TeamColor.RED);
-        HumanPointerController mouseCtrl = (ctrl instanceof HumanPointerController h) ? h : null;
+        HumanPointerController mouseCtrl =
+                (ctrl instanceof HumanPointerController h) ? h : null;
 
         canvas.addEventHandler(MouseEvent.MOUSE_MOVED, e -> {
             if (mouseCtrl == null) return;
@@ -121,48 +146,100 @@ public class GameScene {
             mouseCtrl.setDesiredTarget(new Point(x, y));
         });
 
-        // --------- Création de la scène ---------
+        // ----- Création de la scène JavaFX -----
         scene = new Scene(root, 1300, 800);
 
-        // Pause avec ESC
+        // Gestion de la pause avec la touche ESC
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
                 sceneManager.showPauseScene();
             }
         });
 
+        // ----- Chrono -----
         startTime = System.currentTimeMillis();
 
-        // --------- Animation timer et boucle de jeu ---------
+        // ----- Boucle principale du jeu -----
         AnimationTimer timer = new AnimationTimer() {
-            @Override
-            public void handle(long now) {
-                GameLoop.tick(state);
-                render(gc);
-                updateTime();
-                updateProgressBars();
+        @Override
+        public void handle(long now) {
+
+            GameLoop.tick(state);
+            render(gc);
+            updateTime();
+            updateProgressBars();
+            /**
+            * Vérifie si une condition de victoire est atteinte
+            * et déclenche l'affichage de la scène de fin de partie le cas échéant.
+            */
+            TeamColor winner = state.getWinner();
+            if (winner != null) {
+                stop();
+
+                String winnerName = "Joueur " + winner;
+                Color winnerColor = switch (winner) {
+                    case RED -> Color.RED;
+                    case BLUE -> Color.DODGERBLUE;
+                    case GREEN -> Color.LIMEGREEN;
+                    case YELLOW -> Color.GOLD;
+                };
+                String time = getElapsedTime();
+
+                sceneManager.showEndGameScene(
+                        winnerName,
+                        winnerColor,
+                        time
+                );
             }
-        };
+        }
+    };
+
         timer.start();
     }
-
-    /** Dessine le fond et le cadre du Canvas */
+    /**
+    * Calcule le temps écoulé depuis le début de la partie.
+    *
+    * <p>Le temps est retourné sous la forme {@code mm:ss}.</p>
+    *
+    * @return une chaîne représentant le temps écoulé
+    */
+    private String getElapsedTime() {
+        long elapsedSeconds = (System.currentTimeMillis() - startTime) / 1000;
+        long minutes = elapsedSeconds / 60;
+        long seconds = elapsedSeconds % 60;
+        return String.format("%02d:%02d", minutes, seconds);
+    }    
+    /**
+     * Dessine le fond du jeu ainsi que le cadre du Canvas.
+     *
+     * @param gc contexte graphique du Canvas
+     */
     private void drawBackground(GraphicsContext gc) {
-        gc.setFill(Color.rgb(15, 15, 15)); // fond sombre
+        gc.setFill(Color.rgb(15, 15, 15));
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-        gc.setStroke(Color.LIGHTGRAY); // cadre visible
+        gc.setStroke(Color.LIGHTGRAY);
         gc.setLineWidth(5);
         gc.strokeRect(0, 0, canvas.getWidth(), canvas.getHeight());
     }
 
-    /** Rendu des particules et cibles */
+    /**
+     * Effectue le rendu du jeu :
+     * <ul>
+     *   <li>Fond et cadre</li>
+     *   <li>Cibles des joueurs</li>
+     *   <li>Particules de chaque équipe</li>
+     * </ul>
+     *
+     * @param gc contexte graphique du Canvas
+     */
     private void render(GraphicsContext gc) {
         drawBackground(gc);
 
         for (var player : state.getPlayers()) {
             int tx = player.getTarget().x;
             int ty = player.getTarget().y;
+
             gc.setStroke(Color.WHITE);
             gc.strokeRect(tx * CELL, ty * CELL, CELL, CELL);
 
@@ -175,7 +252,12 @@ public class GameScene {
         }
     }
 
-    /** Convertit TeamColor en couleur JavaFX */
+    /**
+     * Convertit une couleur logique d'équipe en couleur JavaFX.
+     *
+     * @param c couleur logique de l'équipe
+     * @return couleur JavaFX correspondante
+     */
     private Color colorOf(TeamColor c) {
         return switch (c) {
             case RED -> Color.RED;
@@ -185,7 +267,9 @@ public class GameScene {
         };
     }
 
-    /** Met à jour le chrono affiché */
+    /**
+     * Met à jour l'affichage du temps écoulé depuis le début de la partie.
+     */
     private void updateTime() {
         long elapsedSeconds = (System.currentTimeMillis() - startTime) / 1000;
         long minutes = elapsedSeconds / 60;
@@ -193,11 +277,16 @@ public class GameScene {
         timeLabel.setText(String.format("%02d:%02d", minutes, seconds));
     }
 
-    /** Met à jour les barres de progression des joueurs */
+    /**
+     * Met à jour les barres de progression des joueurs
+     * en fonction du nombre de particules possédées.
+     */
     private void updateProgressBars() {
         int total = state.getPlayers().stream()
                 .flatMap(p -> p.getTeam().stream())
-                .toList().size();
+                .toList()
+                .size();
+
         if (total == 0) return;
 
         for (var player : state.getPlayers()) {
@@ -211,22 +300,36 @@ public class GameScene {
         }
     }
 
-    /** Crée une barre de progression pour un joueur */
+    /**
+     * Crée une barre de progression stylisée pour un joueur.
+     *
+     * @param color couleur associée au joueur
+     * @return barre de progression configurée
+     */
     private ProgressBar createPlayerBar(Color color) {
         ProgressBar bar = new ProgressBar(0);
         bar.setPrefWidth(180);
+
         String cssColor = String.format(
                 "#%02X%02X%02X",
                 (int) (color.getRed() * 255),
                 (int) (color.getGreen() * 255),
                 (int) (color.getBlue() * 255)
         );
-        bar.setStyle("-fx-accent: " + cssColor + ";" +
-                     "-fx-control-inner-background: #222;");
+
+        bar.setStyle(
+                "-fx-accent: " + cssColor + ";" +
+                "-fx-control-inner-background: #222;"
+        );
+
         return bar;
     }
 
-    /** Retourne la scène de jeu */
+    /**
+     * Retourne la scène JavaFX associée au jeu.
+     *
+     * @return scène de jeu
+     */
     public Scene getScene() {
         return scene;
     }
