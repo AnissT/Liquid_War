@@ -93,4 +93,32 @@ public final class GameState {
     public void incrementTick() {
         tick++;
     }
+
+
+        /**
+     * Détermine le joueur vainqueur de la partie.
+     *
+     * <p>Un joueur est déclaré vainqueur s'il est le seul à posséder
+     * encore des particules sur la carte.</p>
+     *
+     * <p>Si plusieurs joueurs possèdent encore des particules,
+     * ou si aucun joueur n'en possède, la partie continue.</p>
+     *
+     * @return la {@link TeamColor} du joueur vainqueur,
+     *         ou {@code null} s'il n'y a pas encore de vainqueur
+     */
+    public TeamColor getWinner() {
+    TeamColor winner = null;
+
+    for (var player : players) {
+            if (!player.getTeam().isEmpty()) {
+                if (winner != null) {
+                    return null; // plus d’un joueur encore en jeu
+                }
+                winner = player.getTeamColor();
+            }
+        }
+        return winner; // null si aucun ou plusieurs
+    }
+
 }

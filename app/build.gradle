@@ -50,7 +50,7 @@ javafx {
 }
 
 application {
-    mainClass = 'game.view.TestSceneManager'
+    mainClass = 'game.view.Main'
    // mainClass.set(providers.gradleProperty("mainClass").orElse("game.Main"))
 
 }
