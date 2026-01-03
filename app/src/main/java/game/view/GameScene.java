@@ -32,6 +32,8 @@ import java.util.List;
  *   <li>De l'affichage du HUD (chrono et barres de progression)</li>
  *   <li>Du lancement et de l'exécution de la boucle de jeu</li>
  *   <li>De la gestion des entrées utilisateur (souris, clavier)</li>
+ *   <li>Un thread séparé pour la simulation</li>
+ *   <li>La gestion de la pause (touche ESC)</li>
  * </ul>
  */
 public class GameScene {
@@ -57,8 +59,13 @@ public class GameScene {
     /** Taille d'une case du jeu en pixels */
     private static final int CELL = 8;
 
+    /**flag pour arrêter simulation */
+    private volatile boolean running = true; 
+
+
     /**
-     * Construit la scène principale du jeu.
+     * Crée la scène de jeu et démarre le thread simulation + rendu.
+
      *
      * <p>
      * Cette méthode :
@@ -159,40 +166,56 @@ public class GameScene {
         // ----- Chrono -----
         startTime = System.currentTimeMillis();
 
-        // ----- Boucle principale du jeu -----
-        AnimationTimer timer = new AnimationTimer() {
-        @Override
-        public void handle(long now) {
-
-            GameLoop.tick(state);
-            render(gc);
-            updateTime();
-            updateProgressBars();
-            /**
-            * Vérifie si une condition de victoire est atteinte
-            * et déclenche l'affichage de la scène de fin de partie le cas échéant.
-            */
-            TeamColor winner = state.getWinner();
-            if (winner != null) {
-                stop();
-
-                String winnerName = "Joueur " + winner;
-                Color winnerColor = switch (winner) {
-                    case RED -> Color.RED;
-                    case BLUE -> Color.DODGERBLUE;
-                    case GREEN -> Color.LIMEGREEN;
-                    case YELLOW -> Color.GOLD;
-                };
-                String time = getElapsedTime();
-
-                sceneManager.showEndGameScene(
-                        winnerName,
-                        winnerColor,
-                        time
-                );
+        // --------- Thread simulation ---------
+        Thread simulationThread = new Thread(() -> {
+            while (running) {
+                synchronized (state) {
+                    GameLoop.tick(state);
+                }
+                try {
+                    Thread.sleep(16); // ~60 ticks/sec
+                } catch (InterruptedException e) {
+                    break;
+                }
             }
-        }
-    };
+        });
+        simulationThread.setDaemon(true);
+        simulationThread.start();
+
+        // ----- AnimationTimer rendu -----
+        AnimationTimer timer = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                synchronized (state) {
+                        render(gc);
+                        updateTime();
+                        updateProgressBars();
+                }
+                /**
+                * Vérifie si une condition de victoire est atteinte
+                * et déclenche l'affichage de la scène de fin de partie le cas échéant.
+                */
+                TeamColor winner = state.getWinner();
+                if (winner != null) {
+                    stop();
+
+                    String winnerName = "Joueur " + winner;
+                    Color winnerColor = switch (winner) {
+                        case RED -> Color.RED;
+                        case BLUE -> Color.DODGERBLUE;
+                        case GREEN -> Color.LIMEGREEN;
+                        case YELLOW -> Color.GOLD;
+                    };
+                    String time = getElapsedTime();
+
+                    sceneManager.showEndGameScene(
+                            winnerName,
+                            winnerColor,
+                            time
+                    );
+                }
+            }
+        };
 
         timer.start();
     }
@@ -217,7 +240,6 @@ public class GameScene {
     private void drawBackground(GraphicsContext gc) {
         gc.setFill(Color.rgb(15, 15, 15));
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
         gc.setStroke(Color.LIGHTGRAY);
         gc.setLineWidth(5);
         gc.strokeRect(0, 0, canvas.getWidth(), canvas.getHeight());
@@ -309,19 +331,16 @@ public class GameScene {
     private ProgressBar createPlayerBar(Color color) {
         ProgressBar bar = new ProgressBar(0);
         bar.setPrefWidth(180);
-
         String cssColor = String.format(
                 "#%02X%02X%02X",
                 (int) (color.getRed() * 255),
                 (int) (color.getGreen() * 255),
                 (int) (color.getBlue() * 255)
         );
-
         bar.setStyle(
                 "-fx-accent: " + cssColor + ";" +
                 "-fx-control-inner-background: #222;"
         );
-
         return bar;
     }
 
