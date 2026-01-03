@@ -45,6 +45,6 @@ public final class GameRules {
      * @return {@code true} si le transfert peut être effectué, {@code false} sinon
      */
     public static boolean canTransfer(Particule from, Particule to) {
-        return from.getEnergy() > MIN_ENERGY && to.getEnergy() < MAX_ENERGY;
+        return from.getEnergy() > MIN_ENERGY && to.getEnergy() < MAX_ENERGY && from.getTeam() == to.getTeam();  
     }
 }
