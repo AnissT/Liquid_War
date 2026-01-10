@@ -4,7 +4,8 @@ import game.logic.*;
 import game.logic.GameConfig.*;
 import game.controller.HumanPointerController;
 import game.model.TeamColor;
-
+import game.model.Tile;
+import game.model.TileType;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
@@ -136,9 +137,9 @@ public class GameScene {
 
         // ----- Configuration et initialisation du jeu -----
         GameConfig config = new GameConfig(
-                mapWidth, mapHeight,
+                mapWidth, mapHeight,MapFactory.MapPreset.MAZE,
                 null,
-                950,
+                750,
                 123L,
                 false,
                 false,
@@ -341,6 +342,17 @@ public class GameScene {
     private void render(GraphicsContext gc) {
         drawBackground(gc);
 
+        // ========== DESSINER LES MURS ==========
+        for (int x = 0; x < state.getMap().getWidth(); x++) {
+            for (int y = 0; y < state.getMap().getHeight(); y++) {
+                Tile tile = state.getMap().getTileAt(new Point(x, y));
+                if (tile.getType() == TileType.WALL) {
+                    gc.setFill(Color.DARKGRAY);
+                    gc.fillRect(x * CELL, y * CELL, CELL, CELL);
+                }
+            }
+        }
+            // ========== DESSINER LES CIBLES ==========
         for (var player : state.getPlayers()) {
             int tx = player.getTarget().x;
             int ty = player.getTarget().y;
@@ -348,6 +360,7 @@ public class GameScene {
             gc.setStroke(Color.WHITE);
             gc.strokeRect(tx * CELL, ty * CELL, CELL, CELL);
 
+            // ========== DESSINER LES PARTICULES ==========
             for (var part : player.getTeam()) {
                 int x = part.getCurrentPosition().x;
                 int y = part.getCurrentPosition().y;

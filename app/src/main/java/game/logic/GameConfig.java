@@ -1,5 +1,6 @@
 package game.logic;
 
+import game.logic.MapFactory.MapPreset;
 import game.model.TeamColor;
 
 import java.util.List;
@@ -15,14 +16,15 @@ import java.util.Objects;
  *
  * @param width             largeur de la carte (en tuiles)
  * @param height            hauteur de la carte (en tuiles)
- * @param mapId             identifiant de la carte (ex: nom de preset). Peut être utilisé plus tard pour charger une carte depuis des ressources.
+ * @param mapPreset         preset de map prédéfini (EMPTY, MAZE, etc.)
+ * @param customMapId             identifiant de la carte (ex: nom de preset). Peut être utilisé plus tard pour charger une carte depuis des ressources.
  * @param particlesPerPlayer nombre de particules à créer par joueur au démarrage
  * @param randomSeed        graine utilisée pour rendre la génération / le placement déterministe si besoin
  * @param localMultiplayer  {@code true} si plusieurs joueurs humains jouent sur la même machine
  * @param soundEnabled      {@code true} si le son est activé (option UI)
  * @param players           configuration des joueurs (entre 1 et 4)
  */
-public record GameConfig (int width, int height, String mapId, int particlesPerPlayer, long randomSeed, boolean localMultiplayer, boolean soundEnabled, List<PlayerConfig> players) {
+public record GameConfig (int width, int height, MapPreset mapPreset, String customMapId, int particlesPerPlayer, long randomSeed, boolean localMultiplayer, boolean soundEnabled, List<PlayerConfig> players) {
     /**
      * Constructeur canonique avec validation des invariants de configuration.
      *
@@ -44,6 +46,10 @@ public record GameConfig (int width, int height, String mapId, int particlesPerP
         }
         if(players.size() > 4) {
             throw new IllegalArgumentException("Nombre maximal de joueurs accepté : 4");
+        }
+        // Validation : soit mapPreset, soit customMapId (mais pas les deux null)
+        if (mapPreset == null && (customMapId == null || customMapId.trim().isEmpty())) {
+            throw new IllegalArgumentException("mapPreset ou customMapId doit être défini");
         }
     }
 

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GameFactoryTest {
     @Test
     void createBuildsPlayersControllersAndSpawnsParticles() {
-        GameConfig config = new GameConfig(10, 8, null, 15, 123L, true, false,
+        GameConfig config = new GameConfig(10, 8, MapFactory.MapPreset.MAZE, null, 15, 123L, true, false,
                 List.of(
                         new GameConfig.PlayerConfig(TeamColor.RED, PlayerKind.HUMAN, Difficulty.EASY, ControlScheme.MOUSE),
                         new GameConfig.PlayerConfig(TeamColor.BLUE, PlayerKind.AI, Difficulty.MEDIUM, ControlScheme.MOUSE)
