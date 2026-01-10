@@ -106,7 +106,7 @@ public final class MapFactory {
             case ARTISTIC -> createArtisticMap(width, height);
         };
     }
-    
+     
     /**
      * Charge une map depuis un fichier .map dans resources/maps/.
      *
