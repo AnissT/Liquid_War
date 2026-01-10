@@ -370,7 +370,7 @@ public class SceneManager {
             colorsBox.getChildren().add(row);
         }
 
-                final boolean[] localEnabled = {false};
+            final boolean[] localEnabled = {false};
 
 
 
@@ -406,7 +406,7 @@ public class SceneManager {
         mapLabel.setTextFill(Color.CYAN);
 
         ComboBox<String> mapBox = new ComboBox<>();
-        mapBox.getItems().addAll("Carte1", "Carte2", "Carte3", "Carte4", "Aléatoire");
+        mapBox.getItems().addAll("Vide", "Labyrinthe", "Arène", "Symétrique","Artistique", "Aléatoire");
         mapBox.setValue("Aléatoire");
         styleComboBox(mapBox);
 
@@ -595,7 +595,10 @@ public class SceneManager {
         Button menuBtn = createNeonButton("Retour au menu");
 
             // Reprendre la partie en cours
-        resumeBtn.setOnAction(e -> showGameScene());
+        resumeBtn.setOnAction(e -> {
+            currentGameScene.resumeSimulation();
+            primaryStage.setScene(currentGameScene.getScene());
+        });
         
         // Retour au menu principal
         menuBtn.setOnAction(e -> {

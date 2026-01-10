@@ -15,6 +15,7 @@ import java.util.*;
  * </p>
  * <ul>
  *   <li>Créer la carte ({@link GameMap}) aux dimensions demandées.</li>
+ *   <li>Utilise {@link MapFactory} pour créer les cartes avec obstacles.</li>
  *   <li>Instancier les joueurs ({@link Player}) et leurs cibles initiales.</li>
  *   <li>Associer à chaque équipe un {@link TargetController} (humain ou IA).</li>
  *   <li>Générer et placer les particules initiales sur la carte.</li>
@@ -75,6 +76,7 @@ public final class GameFactory {
      * Cette méthode :
      * </p>
      * <ol>
+     *   <li>Utilise {@link MapFactory} pour générer la carte selon le preset ou charger un fichier.</li>
      *   <li>Crée la carte.</li>
      *   <li>Crée les joueurs et leur affecte une cible initiale.</li>
      *   <li>Associe un contrôleur à chaque équipe.</li>
@@ -89,7 +91,21 @@ public final class GameFactory {
      * @throws IllegalStateException    si le placement aléatoire échoue à placer toutes les particules
      */
     public static GameState create(GameConfig config) {
-        GameMap map = new GameMap(config.width(), config.height());
+        // ========== CRÉATION DE LA MAP VIA MAPFACTORY ==========
+        GameMap map;
+        
+        if (config.customMapId() != null && !config.customMapId().trim().isEmpty()) {
+            // Charger depuis un fichier .map
+            map = MapFactory.loadFromFile(config.customMapId());
+        } else {
+            // Utiliser un preset prédéfini
+            map = MapFactory.createMap(
+                config.mapPreset(),
+                config.width(),
+                config.height(),
+                config.randomSeed()
+            );
+        }
         List<Player> players = new ArrayList<>();
         Map<TeamColor, TargetController> controllers = new HashMap<>();
         int i = 0;
@@ -123,15 +139,25 @@ public final class GameFactory {
         Random rnd = new Random(seed);
         int w = map.getWidth();
         int h = map.getHeight();
-        int maxPossible = w * h;
+        // ========== COMPTER LES CASES LIBRES ==========
+        int freeTiles = 0;
+        for (int x = 0; x < w; x++) {
+            for (int y = 0; y < h; y++) {
+                if (map.isFree(new Point(x, y))) {
+                    freeTiles++;
+                }
+            }
+        }
         int needed = perPlayer * players.size();
-        if (needed > maxPossible) {
-            throw new IllegalArgumentException("Trop de particules pour la taille de carte : " + needed + " > " + maxPossible);
+        if (needed > freeTiles) {
+            throw new IllegalArgumentException("Trop de particules pour la taille de carte : " + needed + " > " + freeTiles);
         }
         for (Player p : players) {
             int spawned = 0;
             int guard = 0;
-            while (spawned < perPlayer && guard < w * h * 50) {
+            int maxAttempts = w * h * 100; // Protection contre boucle infinie
+
+            while (spawned < perPlayer && guard < maxAttempts) {
                 int x = rnd.nextInt(w);
                 int y = rnd.nextInt(h);
                 Point pos = new Point(x, y);
