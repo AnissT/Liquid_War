@@ -2,6 +2,7 @@ package game.logic;
 
 import game.model.TeamColor;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -67,6 +68,14 @@ public record GameConfig (int width, int height, String mapId, int particlesPerP
             Objects.requireNonNull(difficulty, "difficulty");
             Objects.requireNonNull(controlScheme, "controlScheme");
         }
+
+        public static PlayerConfig human(TeamColor color, ControlScheme scheme) {
+            return new PlayerConfig(color, PlayerKind.HUMAN, Difficulty.EASY, scheme);
+        }
+
+        public static PlayerConfig ai(TeamColor color, Difficulty difficulty) {
+            return new PlayerConfig(color, PlayerKind.AI, difficulty, ControlScheme.MOUSE);
+        }
     }
     
     /** Type de joueur : humain ou contrôlé par une IA. */
@@ -91,5 +100,80 @@ public record GameConfig (int width, int height, String mapId, int particlesPerP
     public enum ControlScheme {
         /** Contrôle via la souris (cible suit la position du curseur). */ MOUSE,
         /** Contrôle via le clavier (déplacement discret de la cible). */ KEYS
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static final class Builder {
+        private int width = 80;
+        private int height = 60;
+        private String mapId = null;
+        private int particlesPerPlayer = 650;
+        private long randomSeed = 123L;
+        private boolean localMultiplayer = false;
+        private boolean soundEnabled = true;
+        private final List<PlayerConfig> players = new ArrayList<>();
+
+        public Builder width(int width) {
+            this.width = width;
+            return this;
+        }
+
+        public Builder height(int height) {
+            this.height = height;
+            return this;
+        }
+
+        public Builder mapId(String mapId) {
+            this.mapId = mapId;
+            return this;
+        }
+
+        public Builder particlesPerPlayer(int n) {
+            this.particlesPerPlayer = n;
+            return this;
+        }
+
+        public Builder randomSeed(long seed) {
+            this.randomSeed = seed;
+            return this;
+        }
+
+        public Builder localMultiplayer(boolean b) {
+            this.localMultiplayer = b;
+            return this;
+        }
+
+        public Builder soundEnabled(boolean b) {
+            this.soundEnabled = b;
+            return this;
+        }
+
+        public Builder clearPlayers() {
+            this.players.clear();
+            return this;
+        }
+
+        public Builder addPlayer(PlayerConfig pc) {
+            this.players.add(Objects.requireNonNull(pc));
+            return this;
+        }
+
+        /** Pratique si ton menu a “slots” J1..J4. */
+        public Builder setPlayers(List<PlayerConfig> pcs) {
+            this.players.clear();
+            this.players.addAll(Objects.requireNonNull(pcs));
+            return this;
+        }
+
+        public GameConfig build() {
+            return new GameConfig(
+                    width, height, mapId, particlesPerPlayer, randomSeed,
+                    localMultiplayer, soundEnabled,
+                    List.copyOf(players)
+            );
+        }
     }
 }

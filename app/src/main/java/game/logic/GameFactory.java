@@ -65,7 +65,7 @@ public final class GameFactory {
         return switch (pc.difficulty()) {
             case EASY -> new FixedTargetAI();
             case MEDIUM -> new RandomTargetAI(seed, 30);
-            case HARD -> new RandomTargetAI(seed, 15); // placeholder
+            case HARD -> new HunterTargetAI(seed, 12, 3);
         };
     }
 
