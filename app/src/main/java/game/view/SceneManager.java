@@ -406,7 +406,7 @@ public class SceneManager {
         mapLabel.setTextFill(Color.CYAN);
 
         ComboBox<String> mapBox = new ComboBox<>();
-        mapBox.getItems().addAll("Carte1", "Carte2", "Carte3", "Carte4", "Aléatoire");
+        mapBox.getItems().addAll("Vide", "Labyrinthe", "Arène", "Symétrique","Artistique", "Aléatoire");
         mapBox.setValue("Aléatoire");
         styleComboBox(mapBox);
 

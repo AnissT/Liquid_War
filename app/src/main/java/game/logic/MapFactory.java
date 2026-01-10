@@ -17,17 +17,18 @@ import java.util.Random;
  * Cette classe utilise le patron de conception <b>Fabrique Statique</b> pour centraliser
  * la création de toutes les maps du jeu. Elle fournit :
  * <ul>
- *   <li>Des maps prédéfinies avec motifs géométriques (EMPTY, MAZE, CORRIDORS, ARENA, SYMMETRIC)</li>
+ *   <li>Des maps prédéfinies avec motifs géométriques (EMPTY, MAZE, ARENA, SYMMETRIC)</li>
+ *   <li>Une map avec obstacles aléatoires (RANDOM)</li>
+ *   <li>Une map artistique personnalisée (ARTISTIC)</li>
  *   <li>Un chargement depuis fichiers texte (.map) dans resources/maps/</li>
- *   <li>Une génération aléatoire d'obstacles</li>
  * </ul>
  * </p>
- * 
+ *
  * <p><b>Format des fichiers .map :</b></p>
  * <pre>
  * . = case vide (EMPTY)
  * # = mur (WALL)
- * 
+ *
  * Exemple (10x5) :
  * ##########
  * #........#
@@ -66,14 +67,22 @@ public final class MapFactory {
         /** Map avec obstacles aléatoires */
         RANDOM("Aléatoire"),
 
+        /** Map artistique personnalisée */
         ARTISTIC("Artistique");
         
         private final String displayName;
         
+        /** Constructeur 
+         * @param displayName nom affiché pour l'énumération
+        */
         MapPreset(String displayName) {
             this.displayName = displayName;
         }
-        
+        /**
+         * Retourne le nom affiché pour l'interface.
+         * 
+         * @return nom lisible de la map
+         */
         public String getDisplayName() {
             return displayName;
         }
@@ -109,7 +118,7 @@ public final class MapFactory {
      
     /**
      * Charge une map depuis un fichier .map dans resources/maps/.
-     *
+     * Pas utilisée pour l'instant.
      * @param mapId nom du fichier (sans extension)
      * @return la carte chargée
      * @throws RuntimeException si le fichier est introuvable ou invalide
@@ -202,78 +211,7 @@ public final class MapFactory {
         
         return map;
     }
-    private static GameMap createSmileyMap(int width, int height) {
-        GameMap map = new GameMap(width, height);
-        
-        int cx = width / 2;
-        int cy = height / 2;
-        int radius = Math.min(width, height) / 3; // rayon du cercle
-        
-        // Cercle extérieur (murs)
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
-                int dx = x - cx;
-                int dy = y - cy;
-                double distance = Math.sqrt(dx * dx + dy * dy);
-                
-                if (Math.abs(distance - radius) < 1.5) { // cercle d'épaisseur 1-2
-                    map.setTileAt(new Point(x, y), TileType.WALL);
-                }
-            }
-        }
     
-        // Yeux
-        int eyeOffsetX = radius / 2;
-        int eyeOffsetY = radius / 2;
-        map.setTileAt(new Point(cx - eyeOffsetX, cy - eyeOffsetY), TileType.WALL);
-        map.setTileAt(new Point(cx + eyeOffsetX, cy - eyeOffsetY), TileType.WALL);
-    
-        // Bouche (arc)
-        for (int dx = -radius / 2; dx <= radius / 2; dx++) {
-            int dy = (int) (Math.sqrt((radius / 2.0) * (radius / 2.0) - dx * dx));
-            map.setTileAt(new Point(cx + dx, cy + dy / 2), TileType.WALL);
-        }
-    
-        return map;
-    }
-
-    /**
-     * Crée une map avec des couloirs étroits.
-     */
-    private static GameMap createCorridorsMap(int width, int height) {
-        GameMap map = new GameMap(width, height);
-        
-        addBorders(map);
-        
-        int corridorSpacing = 15;
-        
-        // Couloirs horizontaux
-        for (int y = corridorSpacing; y < height - corridorSpacing; y += corridorSpacing) {
-            for (int x = 1; x < width - 1; x++) {
-                // Murs au-dessus et en-dessous du couloir
-                if (y - 1 > 0) {
-                    map.setTileAt(new Point(x, y - 1), TileType.WALL);
-                }
-                if (y + 1 < height) {
-                    map.setTileAt(new Point(x, y + 1), TileType.WALL);
-                }
-            }
-        }
-        
-        // Couloirs verticaux
-        for (int x = corridorSpacing; x < width - corridorSpacing; x += corridorSpacing) {
-            for (int y = 1; y < height - 1; y++) {
-                if (x - 1 > 0) {
-                    map.setTileAt(new Point(x - 1, y), TileType.WALL);
-                }
-                if (x + 1 < width) {
-                    map.setTileAt(new Point(x + 1, y), TileType.WALL);
-                }
-            }
-        }
-        
-        return map;
-    }
     
     /**
      * Crée une map arène avec bordures épaisses et obstacle en croix au centre.
@@ -306,7 +244,7 @@ public final class MapFactory {
     }
     
     /**
-     * Crée une map symétrique pour garantir l'équité.
+     * Crée une map symétrique .
      * <p>
      * Les obstacles sont dupliqués en symétrie centrale.
      * </p>
@@ -349,6 +287,10 @@ public final class MapFactory {
     
     /**
      * Crée une map avec obstacles aléatoires.
+     * <p>
+     * Les murs sont placés en clusters pour éviter une distribution trop uniforme.
+     * </p> 
+     * @param seed graine aléatoire pour la génération
      */
     private static GameMap createRandomMap(int width, int height, long seed) {
         GameMap map = new GameMap(width, height);
@@ -382,7 +324,12 @@ public final class MapFactory {
         
         return map;
     }
-
+    /**
+     * Crée une map avec un design artistique personnalisé.
+     * <p>
+     * Cette map présente des formes géométriques esthétiques.
+     * </p>
+     */
     private static GameMap createArtisticMap(int width, int height) {
         GameMap map = new GameMap(width, height);
         addBorders(map);
@@ -420,6 +367,7 @@ public final class MapFactory {
     
     /**
      * Ajoute des bordures simples (1 case d'épaisseur).
+     * @param map la carte à modifier
      */
     private static void addBorders(GameMap map) {
         int width = map.getWidth();
@@ -438,6 +386,8 @@ public final class MapFactory {
     
     /**
      * Ajoute des bordures épaisses.
+     * @param map la carte à modifier
+     * @param thickness épaisseur des bordures en cases
      */
     private static void addThickBorders(GameMap map, int thickness) {
         int width = map.getWidth();

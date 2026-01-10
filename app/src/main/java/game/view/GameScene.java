@@ -137,7 +137,7 @@ public class GameScene {
 
         // ----- Configuration et initialisation du jeu -----
         GameConfig config = new GameConfig(
-                mapWidth, mapHeight,MapFactory.MapPreset.MAZE,
+                mapWidth, mapHeight,MapFactory.MapPreset.ARTISTIC,
                 null,
                 750,
                 123L,
