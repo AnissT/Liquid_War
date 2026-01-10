@@ -20,6 +20,7 @@ import javafx.scene.text.Font;
 
 import java.awt.Point;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Scène principale du jeu Liquid War.
@@ -32,8 +33,8 @@ import java.util.List;
  *   <li>De l'affichage du HUD (chrono et barres de progression)</li>
  *   <li>Du lancement et de l'exécution de la boucle de jeu</li>
  *   <li>De la gestion des entrées utilisateur (souris, clavier)</li>
- *   <li>Un thread séparé pour la simulation</li>
- *   <li>La gestion de la pause (touche ESC)</li>
+ *   <li>D'un thread séparé pour la simulation (threads virtuels Java 21)</li>
+ *   <li>De la gestion de la pause (touche ESC)</li>
  * </ul>
  */
 public class GameScene {
@@ -59,13 +60,20 @@ public class GameScene {
     /** Taille d'une case du jeu en pixels */
     private static final int CELL = 8;
 
-    /**flag pour arrêter simulation */
-    private volatile boolean running = true; 
+    /** Flag thread-safe pour contrôler l'exécution de la simulation */
+    private final AtomicBoolean running = new AtomicBoolean(false);
 
+    /** Thread virtuel dédié à la simulation */
+    private Thread simulationThread;
+
+    /** Objet de synchronisation pour l'accès concurrent à l'état */
+    private final Object stateLock = new Object();
+
+    /** Timer JavaFX pour le rendu (uniquement) */
+    private AnimationTimer renderTimer;
 
     /**
      * Crée la scène de jeu et démarre le thread simulation + rendu.
-
      *
      * <p>
      * Cette méthode :
@@ -73,7 +81,8 @@ public class GameScene {
      *   <li>Crée le layout général (HUD + Canvas)</li>
      *   <li>Initialise la configuration et l'état du jeu</li>
      *   <li>Configure les contrôles utilisateur</li>
-     *   <li>Démarre la boucle de jeu via un AnimationTimer</li>
+     *   <li>Démarre un thread virtuel pour la simulation (60 TPS)</li>
+     *   <li>Démarre un AnimationTimer pour le rendu (~60 FPS)</li>
      * </ul>
      *
      * @param sceneManager gestionnaire des scènes (pause, menu, etc.)
@@ -129,7 +138,7 @@ public class GameScene {
         GameConfig config = new GameConfig(
                 mapWidth, mapHeight,
                 null,
-                650,
+                950,
                 123L,
                 false,
                 false,
@@ -159,6 +168,7 @@ public class GameScene {
         // Gestion de la pause avec la touche ESC
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
+                pauseSimulation();
                 sceneManager.showPauseScene();
             }
         });
@@ -166,72 +176,145 @@ public class GameScene {
         // ----- Chrono -----
         startTime = System.currentTimeMillis();
 
-        // --------- Thread simulation ---------
-        Thread simulationThread = new Thread(() -> {
-            while (running) {
-                synchronized (state) {
-                    GameLoop.tick(state);
-                }
-                try {
-                    Thread.sleep(16); // ~60 ticks/sec
-                } catch (InterruptedException e) {
-                    break;
-                }
-            }
-        });
-        simulationThread.setDaemon(true);
-        simulationThread.start();
+        // ========== DÉMARRAGE DU THREAD DE SIMULATION ==========
+        startSimulation();
 
-        // ----- AnimationTimer rendu -----
-        AnimationTimer timer = new AnimationTimer() {
+        // ========== ANIMATION TIMER (RENDU UNIQUEMENT) ==========
+        renderTimer = new AnimationTimer() {
             @Override
             public void handle(long now) {
-                synchronized (state) {
-                        render(gc);
-                        updateTime();
-                        updateProgressBars();
-                }
-                /**
-                * Vérifie si une condition de victoire est atteinte
-                * et déclenche l'affichage de la scène de fin de partie le cas échéant.
-                */
-                TeamColor winner = state.getWinner();
-                if (winner != null) {
-                    stop();
+                // Lecture thread-safe de l'état
+                synchronized (stateLock) {
+                    render(gc);
+                    updateTime();
+                    updateProgressBars();
 
-                    String winnerName = "Joueur " + winner;
-                    Color winnerColor = switch (winner) {
-                        case RED -> Color.RED;
-                        case BLUE -> Color.DODGERBLUE;
-                        case GREEN -> Color.LIMEGREEN;
-                        case YELLOW -> Color.GOLD;
-                    };
-                    String time = getElapsedTime();
+                    // Vérification de victoire
+                    TeamColor winner = state.getWinner();
+                    if (winner != null) {
+                        stop();
+                        stopSimulation(); // Arrête aussi la simulation
 
-                    sceneManager.showEndGameScene(
-                            winnerName,
-                            winnerColor,
-                            time
-                    );
+                        String winnerName = "Joueur " + winner;
+                        Color winnerColor = switch (winner) {
+                            case RED -> Color.RED;
+                            case BLUE -> Color.DODGERBLUE;
+                            case GREEN -> Color.LIMEGREEN;
+                            case YELLOW -> Color.GOLD;
+                        };
+                        String time = getElapsedTime();
+
+                        sceneManager.showEndGameScene(winnerName, winnerColor, time);
+                    }
                 }
             }
         };
 
-        timer.start();
+        renderTimer.start();
     }
+
     /**
-    * Calcule le temps écoulé depuis le début de la partie.
-    *
-    * <p>Le temps est retourné sous la forme {@code mm:ss}.</p>
-    *
-    * @return une chaîne représentant le temps écoulé
-    */
+     * Démarre le thread de simulation à 60 ticks par seconde.
+     * <p>
+     * Utilise un thread virtuel .
+     * La simulation tourne indépendamment du rendu, garantissant une vitesse constante.
+     */
+    private void startSimulation() {
+        if (running.get()) {
+            return; // Déjà en cours
+        }
+
+        running.set(true);
+
+        // ✅ Thread virtuel (Java 21) - léger et performant
+        simulationThread = Thread.ofVirtual()
+                .name("LiquidWar-Simulation")
+                .start(() -> {
+                    long targetFrameTime = 1_000_000_000L / 60; // 60 TPS (16.67ms par tick)
+                    long lastTime = System.nanoTime();
+
+                    while (running.get()) {
+                        long currentTime = System.nanoTime();
+                        long elapsed = currentTime - lastTime;
+
+                        if (elapsed >= targetFrameTime) {
+                            // ⚙️ EXÉCUTION D'UN TICK DE SIMULATION
+                            synchronized (stateLock) {
+                                try {
+                                    GameLoop.tick(state);
+                                } catch (Exception e) {
+                                    // Log l'erreur mais continue la simulation
+                                    System.err.println("Erreur simulation: " + e.getMessage());
+                                    e.printStackTrace();
+                                }
+                            }
+
+                            lastTime = currentTime;
+                        } else {
+                            // Dormir le temps restant pour économiser le CPU
+                            try {
+                                long sleepTime = (targetFrameTime - elapsed) / 1_000_000; // ns → ms
+                                if (sleepTime > 0) {
+                                    Thread.sleep(sleepTime);
+                                }
+                            } catch (InterruptedException e) {
+                                Thread.currentThread().interrupt();
+                                break; // Sortie propre du thread
+                            }
+                        }
+                    }
+                });
+    }
+
+    /**
+     * Met en pause la simulation (appelé lors d'un ESC ou fin de partie).
+     * <p>
+     * Attend jusqu'à 1 seconde que le thread se termine proprement.
+     */
+    private void pauseSimulation() {
+        running.set(false);
+        
+        if (simulationThread != null && simulationThread.isAlive()) {
+            try {
+                simulationThread.join(1000); // Attend max 1 seconde
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    /**
+     * Arrête définitivement la simulation (appelé à la fin de partie).
+     */
+    private void stopSimulation() {
+        pauseSimulation();
+    }
+
+    /**
+     * Reprend la simulation après une pause.
+     * <p>
+     * Appelé par le SceneManager lorsque le joueur reprend la partie.
+     */
+    public void resumeSimulation() {
+        if (!running.get()) {
+            startSimulation();
+        }
+    }
+
+    /**
+     * Calcule le temps écoulé depuis le début de la partie.
+     *
+     * <p>Le temps est retourné sous la forme {@code mm:ss}.</p>
+     *
+     * @return une chaîne représentant le temps écoulé
+     */
     private String getElapsedTime() {
         long elapsedSeconds = (System.currentTimeMillis() - startTime) / 1000;
         long minutes = elapsedSeconds / 60;
         long seconds = elapsedSeconds % 60;
         return String.format("%02d:%02d", minutes, seconds);
-    }    
+    }
+
     /**
      * Dessine le fond du jeu ainsi que le cadre du Canvas.
      *

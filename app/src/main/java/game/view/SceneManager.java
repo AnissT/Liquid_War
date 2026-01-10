@@ -370,7 +370,7 @@ public class SceneManager {
             colorsBox.getChildren().add(row);
         }
 
-                final boolean[] localEnabled = {false};
+            final boolean[] localEnabled = {false};
 
 
 
@@ -595,7 +595,10 @@ public class SceneManager {
         Button menuBtn = createNeonButton("Retour au menu");
 
             // Reprendre la partie en cours
-        resumeBtn.setOnAction(e -> showGameScene());
+        resumeBtn.setOnAction(e -> {
+            currentGameScene.resumeSimulation();
+            primaryStage.setScene(currentGameScene.getScene());
+        });
         
         // Retour au menu principal
         menuBtn.setOnAction(e -> {
