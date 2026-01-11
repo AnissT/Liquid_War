@@ -18,7 +18,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-
+import game.audio.SoundManager;
 import java.awt.Point;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -127,7 +127,6 @@ public class GameScene {
 
         root.setLeft(leftPanel);
 
-        // ----- Canvas de jeu -----
         canvas = new Canvas(1008, 780);
         root.setCenter(canvas);
         GraphicsContext gc = canvas.getGraphicsContext2D();
@@ -135,9 +134,8 @@ public class GameScene {
         int mapWidth  = (int) (canvas.getWidth()  / CELL);
         int mapHeight = (int) (canvas.getHeight() / CELL);
 
-        // ----- Configuration et initialisation du jeu -----
         GameConfig config = new GameConfig(
-                mapWidth, mapHeight,MapFactory.MapPreset.ARTISTIC,
+                mapWidth, mapHeight,MapFactory.MapPreset.RANDOM,
                 null,
                 750,
                 123L,
@@ -150,8 +148,9 @@ public class GameScene {
         );
 
         state = GameFactory.create(config);
-
-        // ----- Gestion de la souris pour le joueur humain -----
+        if (config.soundEnabled()) {
+            SoundManager.getInstance().playGameMusic();
+        }
         var ctrl = state.getControllers().get(TeamColor.RED);
         HumanPointerController mouseCtrl =
                 (ctrl instanceof HumanPointerController h) ? h : null;
@@ -163,10 +162,8 @@ public class GameScene {
             mouseCtrl.setDesiredTarget(new Point(x, y));
         });
 
-        // ----- Création de la scène JavaFX -----
         scene = new Scene(root, 1300, 800);
 
-        // Gestion de la pause avec la touche ESC
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
                 pauseSimulation();
@@ -174,13 +171,11 @@ public class GameScene {
             }
         });
 
-        // ----- Chrono -----
+        // Chrono 
         startTime = System.currentTimeMillis();
-
-        // ========== DÉMARRAGE DU THREAD DE SIMULATION ==========
+        // Démarre la simulation dans un thread séparé
         startSimulation();
 
-        // ========== ANIMATION TIMER (RENDU UNIQUEMENT) ==========
         renderTimer = new AnimationTimer() {
             @Override
             public void handle(long now) {
@@ -195,7 +190,8 @@ public class GameScene {
                     if (winner != null) {
                         stop();
                         stopSimulation(); // Arrête aussi la simulation
-
+                        SoundManager.getInstance().playVictory();
+                        SoundManager.getInstance().stopMusic();
                         String winnerName = "Joueur " + winner;
                         Color winnerColor = switch (winner) {
                             case RED -> Color.RED;
@@ -227,7 +223,7 @@ public class GameScene {
 
         running.set(true);
 
-        // ✅ Thread virtuel (Java 21) - léger et performant
+        //  Thread virtuel 
         simulationThread = Thread.ofVirtual()
                 .name("LiquidWar-Simulation")
                 .start(() -> {
@@ -342,7 +338,6 @@ public class GameScene {
     private void render(GraphicsContext gc) {
         drawBackground(gc);
 
-        // ========== DESSINER LES MURS ==========
         for (int x = 0; x < state.getMap().getWidth(); x++) {
             for (int y = 0; y < state.getMap().getHeight(); y++) {
                 Tile tile = state.getMap().getTileAt(new Point(x, y));
@@ -352,7 +347,6 @@ public class GameScene {
                 }
             }
         }
-            // ========== DESSINER LES CIBLES ==========
         for (var player : state.getPlayers()) {
             int tx = player.getTarget().x;
             int ty = player.getTarget().y;
@@ -360,7 +354,6 @@ public class GameScene {
             gc.setStroke(Color.WHITE);
             gc.strokeRect(tx * CELL, ty * CELL, CELL, CELL);
 
-            // ========== DESSINER LES PARTICULES ==========
             for (var part : player.getTeam()) {
                 int x = part.getCurrentPosition().x;
                 int y = part.getCurrentPosition().y;
