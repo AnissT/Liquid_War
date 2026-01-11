@@ -1,7 +1,6 @@
 package game.view;
 
 import game.logic.*;
-import game.logic.GameConfig.*;
 import game.controller.HumanPointerController;
 import game.controller.KeyboardTargetController;
 import game.controller.TargetController;
@@ -23,8 +22,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import game.audio.SoundManager;
 import java.awt.Point;
-import java.security.PublicKey;
-import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -474,12 +471,4 @@ public class GameScene {
         return CELL;
     }
     
-    /**
-     * Définit la taille d'une cellule du jeu en pixels.
-     *
-     * @param size taille de la cellule
-     */
-    public void setCellSize(int size) {
-        this.CELL = size;
-    }
 }

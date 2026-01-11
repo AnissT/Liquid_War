@@ -97,11 +97,10 @@ public final class MapFactory {
      * @param preset le type de map à créer
      * @param width  largeur de la map
      * @param height hauteur de la map
-     * @param seed   graine aléatoire (utilisée uniquement pour RANDOM)
      * @return la carte générée
      * @throws IllegalArgumentException si les dimensions sont invalides
      */
-    public static GameMap createMap(MapPreset preset, int width, int height, long seed) {
+    public static GameMap createMap(MapPreset preset, int width, int height) {
         if (width <= 0 || height <= 0) {
             throw new IllegalArgumentException("Dimensions de map invalides : " + width + "x" + height);
         }
@@ -111,67 +110,12 @@ public final class MapFactory {
             case MAZE -> createMazeMap(width, height);
             case ARENA -> createArenaMap(width, height);
             case SYMMETRIC -> createSymmetricMap(width, height);
-            case RANDOM -> createRandomMap(width, height, seed);
+            case RANDOM -> createRandomMap(width, height );
             case ARTISTIC -> createArtisticMap(width, height);
         };
     }
      
-    /**
-     * Charge une map depuis un fichier .map dans resources/maps/.
-     * Pas utilisée pour l'instant.
-     * @param mapId nom du fichier (sans extension)
-     * @return la carte chargée
-     * @throws RuntimeException si le fichier est introuvable ou invalide
-     */
-    public static GameMap loadFromFile(String mapId) {
-        String filename = "/maps/" + mapId + ".map";
-        
-        try (InputStream is = MapFactory.class.getResourceAsStream(filename);
-             BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
-            
-            if (is == null) {
-                throw new RuntimeException("Fichier map introuvable : " + filename);
-            }
-            
-            List<String> lines = new ArrayList<>();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                if (!line.trim().isEmpty() && !line.startsWith("//")) {
-                    lines.add(line);
-                }
-            }
-            
-            if (lines.isEmpty()) {
-                throw new RuntimeException("Fichier map vide : " + filename);
-            }
-            
-            int height = lines.size();
-            int width = lines.get(0).length();
-            
-            for (String l : lines) {
-                if (l.length() != width) {
-                    throw new RuntimeException("Largeur incohérente dans " + filename);
-                }
-            }
-            
-            GameMap map = new GameMap(width, height);
-            
-            for (int y = 0; y < height; y++) {
-                String row = lines.get(y);
-                for (int x = 0; x < width; x++) {
-                    char c = row.charAt(x);
-                    if (c == WALL_CHAR) {
-                        map.setTileAt(new Point(x, y), TileType.WALL);
-                    }
-                }
-            }
-            
-            return map;
-            
-        } catch (Exception e) {
-            throw new RuntimeException("Erreur lors du chargement de " + filename + " : " + e.getMessage(), e);
-        }
-    }
+   
     
     /**
      * Crée une map vide sans obstacles.
@@ -293,10 +237,9 @@ public final class MapFactory {
     * @param seed graine aléatoire pour la génération
     * @return la carte générée
     */
-    private static GameMap createRandomMap(int width, int height, long seed) {
+    private static GameMap createRandomMap(int width, int height) {
     GameMap map = new GameMap(width, height);
-    Random rnd = new Random(seed);
-
+    Random rnd = new Random();
     addBorders(map);
 
     // Nombre de blocs de murs
