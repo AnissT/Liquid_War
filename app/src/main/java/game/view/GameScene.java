@@ -129,9 +129,6 @@ public class GameScene {
         root.setCenter(canvas);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        int mapWidth  = (int) (canvas.getWidth()  / CELL);
-        int mapHeight = (int) (canvas.getHeight() / CELL);
-
         state = GameFactory.create(config);
 
         // ----- Gestion de la souris pour le joueur humain -----

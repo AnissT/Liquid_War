@@ -89,19 +89,26 @@ public final class GameFactory {
      * @throws IllegalStateException    si le placement aléatoire échoue à placer toutes les particules
      */
     public static GameState create(GameConfig config) {
-        GameMap map = new GameMap(config.width(), config.height());
+        Objects.requireNonNull(config, "config");
+        Objects.requireNonNull(config.players, "players");
+
+        GameMap map = new GameMap(config.width, config.height);
+
         List<Player> players = new ArrayList<>();
         Map<TeamColor, TargetController> controllers = new HashMap<>();
+
         int i = 0;
-        for (GameConfig.PlayerConfig pc : config.players()) {
+        for (GameConfig.PlayerConfig pc : config.players) {
             Player p = new Player();
             p.setTeamColor(pc.color());
             p.setTarget(defaultStartTarget(map, i));
             players.add(p);
-            controllers.put(pc.color(), buildController(pc, config.randomSeed() + i));
+
+            controllers.put(pc.color(), buildController(pc, config.randomSeed + i));
             i++;
         }
-        spawnBasic(map, players, config.particlesPerPlayer(), config.randomSeed());
+
+        spawnBasic(map, players, config.particlesPerPlayer, config.randomSeed);
         return new GameState(map, players, controllers, 0L);
     }
 

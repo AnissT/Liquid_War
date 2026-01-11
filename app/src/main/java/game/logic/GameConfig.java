@@ -1,10 +1,10 @@
 package game.logic;
 
-import game.model.TeamColor;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import game.model.TeamColor;
 
 /**
  * Configuration immuable d'une partie.
@@ -23,29 +23,26 @@ import java.util.Objects;
  * @param soundEnabled      {@code true} si le son est activé (option UI)
  * @param players           configuration des joueurs (entre 1 et 4)
  */
-public record GameConfig (int width, int height, String mapId, int particlesPerPlayer, long randomSeed, boolean localMultiplayer, boolean soundEnabled, List<PlayerConfig> players) {
-    /**
-     * Constructeur canonique avec validation des invariants de configuration.
-     *
-     * @throws IllegalArgumentException si {@code width <= 0} ou {@code height <= 0},
-     *                                  si {@code particlesPerPlayer <= 0},
-     *                                  si la liste des joueurs est vide ou contient plus de 4 joueurs
-     * @throws NullPointerException     si {@code players} est {@code null}
-     */
-    public GameConfig {
-        if(width <= 0 || height <= 0) {
-            throw new IllegalArgumentException("width/height doivent être > 0");
-        }
-        if(particlesPerPlayer <= 0) {
-            throw new IllegalArgumentException("particlesPerPlayer doit être > 0");
-        }
-        Objects.requireNonNull(players, "players");
-        if(players.isEmpty()) {
-            throw new IllegalArgumentException("Aucun joueur séléctionné");
-        }
-        if(players.size() > 4) {
-            throw new IllegalArgumentException("Nombre maximal de joueurs accepté : 4");
-        }
+public class GameConfig {
+
+    int width;
+    int height;
+    String mapId;
+    int particlesPerPlayer;
+    long randomSeed;
+    boolean localMultiplayer;
+    boolean soundEnabled;
+    List<PlayerConfig> players;
+
+    private GameConfig(Builder builder) {
+        width = builder.width;
+        height = builder.height;
+        mapId = builder.mapId;
+        particlesPerPlayer = builder.particlesPerPlayer;
+        randomSeed = builder.randomSeed;
+        localMultiplayer = builder.localMultiplayer;
+        soundEnabled = builder.soundEnabled;
+        this.players = List.copyOf(builder.players);
     }
 
     /**
@@ -117,11 +114,17 @@ public record GameConfig (int width, int height, String mapId, int particlesPerP
         private final List<PlayerConfig> players = new ArrayList<>();
 
         public Builder width(int width) {
+            if(width <= 0) {
+                throw new IllegalArgumentException("width doit être > 0");
+            }
             this.width = width;
             return this;
         }
 
-        public Builder height(int height) {
+        public Builder height(int height) { 
+            if(height <= 0) {
+                throw new IllegalArgumentException("height doit être > 0");
+            }
             this.height = height;
             return this;
         }
@@ -132,6 +135,9 @@ public record GameConfig (int width, int height, String mapId, int particlesPerP
         }
 
         public Builder particlesPerPlayer(int n) {
+            if(n <= 0) {
+                throw new IllegalArgumentException("particlesPerPlayer doit être > 0");
+            }
             this.particlesPerPlayer = n;
             return this;
         }
@@ -163,17 +169,20 @@ public record GameConfig (int width, int height, String mapId, int particlesPerP
 
         /** Pratique si ton menu a “slots” J1..J4. */
         public Builder setPlayers(List<PlayerConfig> pcs) {
+            Objects.requireNonNull(pcs, "players");
+            if(pcs.isEmpty()) {
+                throw new IllegalArgumentException("Aucun joueur séléctionné");
+            }
+            if(pcs.size() > 4) {
+                throw new IllegalArgumentException("Nombre maximal de joueurs accepté : 4");
+            }
             this.players.clear();
             this.players.addAll(Objects.requireNonNull(pcs));
             return this;
         }
 
         public GameConfig build() {
-            return new GameConfig(
-                    width, height, mapId, particlesPerPlayer, randomSeed,
-                    localMultiplayer, soundEnabled,
-                    List.copyOf(players)
-            );
+            return new GameConfig(this);
         }
     }
 }

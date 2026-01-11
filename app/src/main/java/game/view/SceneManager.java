@@ -54,8 +54,8 @@ public class SceneManager {
     private GameScene currentGameScene;
 
     // Options persistantes (menu Options)
-    private int cfgWidth = 120;
-    private int cfgHeight = 90;
+    private int cfgWidth = (int) (1008  / 8);;
+    private int cfgHeight = (int) (780 / 8);
     private boolean cfgSoundEnabled = true;
 
     // Valeurs par défaut (tu peux les exposer plus tard dans l’UI)
@@ -487,10 +487,10 @@ public class SceneManager {
 
             // mapId
             String mapChoice = mapBox.getValue();
-            cfgMapId = "Aléatoire".equals(mapChoice) ? null : mapChoice;
+            String mapId = "Aléatoire".equals(mapChoice) ? null : mapChoice;
 
             // difficulté globale pour les IA
-            Difficulty aiDiff = parseDifficulty(difficultyBox.getValue());
+            GameConfig.Difficulty aiDiff = parseDifficulty(difficultyBox.getValue());
 
             // Check couleurs uniques (sinon ton GameFactory va faire n’importe quoi côté controllers)
             Set<TeamColor> used = new HashSet<>();
@@ -507,20 +507,11 @@ public class SceneManager {
             }
 
             // ---- Build GameConfig via ton Builder ----
-            GameConfig.Builder b = GameConfig.builder()
-                    .width(cfgWidth)
-                    .height(cfgHeight)
-                    .mapId(cfgMapId)
-                    .particlesPerPlayer(cfgParticlesPerPlayer)
-                    .randomSeed(cfgRandomSeed)
-                    .localMultiplayer(local)
-                    .soundEnabled(cfgSoundEnabled);
-
-            b.clearPlayers();
+            List<GameConfig.PlayerConfig> pcs = new ArrayList<>();
 
             // J1 = humain souris (ton design actuel)
             TeamColor c1 = parseColor(playerColorBoxes.get(0).getValue());
-            b.addPlayer(new PlayerConfig(c1, PlayerKind.HUMAN, Difficulty.EASY, ControlScheme.MOUSE));
+            pcs.add(GameConfig.PlayerConfig.human(c1, GameConfig.ControlScheme.MOUSE));
 
             // J2..Jn
             for (int i = 2; i <= numPlayers; i++) {
@@ -528,14 +519,24 @@ public class SceneManager {
 
                 if (i == 2 && local) {
                     // joueur 2 local = humain clavier
-                    b.addPlayer(new PlayerConfig(ci, PlayerKind.HUMAN, Difficulty.EASY, ControlScheme.KEYS));
+                    pcs.add(GameConfig.PlayerConfig.human(ci, GameConfig.ControlScheme.KEYS));
                 } else {
                     // sinon IA
-                    b.addPlayer(new PlayerConfig(ci, PlayerKind.AI, aiDiff, ControlScheme.MOUSE));
+                    pcs.add(GameConfig.PlayerConfig.ai(ci, aiDiff));
                 }
             }
 
-            GameConfig config = b.build();
+            GameConfig config = GameConfig.builder()
+                .width(cfgWidth)
+                .height(cfgHeight)
+                .mapId(mapId)
+                .particlesPerPlayer(cfgParticlesPerPlayer)
+                .randomSeed(cfgRandomSeed)
+                .localMultiplayer(local)
+                .soundEnabled(cfgSoundEnabled)
+                .setPlayers(pcs)   // ← ton helper prévu pour “slots” J1..J4
+                .build();
+
             showGameScene(config);
         });
 
