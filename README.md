@@ -37,6 +37,7 @@ Le but du jeu est de convertir toutes les particules adverses à sa couleur en l
 
 ## Structure du projet 
 anis@PcAnis:~/Bureau/nanthagopalan-talbi-projet-cpoo5-25-26$ tree
+```bash
 .
 ├── app
 │   ├── build
@@ -235,7 +236,7 @@ anis@PcAnis:~/Bureau/nanthagopalan-talbi-projet-cpoo5-25-26$ tree
 └── settings.gradle
 
 82 directories, 114 files
-
+```
 ---
 
 ## Installation et compilation  
