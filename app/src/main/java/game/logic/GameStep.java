@@ -5,6 +5,7 @@ import game.model.*;
 import java.awt.Point;
 import java.util.*;
 import java.util.concurrent.*;
+import game.audio.SoundManager;
 
 /**
  * Moteur de simulation : applique une mise à jour ("tick") de la logique du jeu.
@@ -50,7 +51,7 @@ public final class GameStep {
      * @throws IllegalArgumentException si un joueur a une {@code teamColor} non initialisée
      */
     public static void step(GameMap map, List<Player> players) {
-        // ========== CALCUL PARALLÈLE DES GRADIENTS ==========
+
         Map<TeamColor, int[][]> gradients = calculateGradientsParallel(map, players);
 
         Map<TeamColor, Player> byColor = new HashMap<>();
@@ -73,8 +74,7 @@ public final class GameStep {
                 .thenComparingInt(pa -> pa.getCurrentPosition().x)
                 .thenComparing(pa -> String.valueOf(pa.getTeam())));
 
-        // ========== ACTIONS DES PARTICULES (SÉQUENTIEL) ==========
-        // Les actions doivent rester séquentielles car elles se modifient mutuellement
+      // Les actions doivent rester séquentielles car elles se modifient mutuellement
         for (Particule particule : all) {
             Player owner = byColor.get(particule.getTeam());
             int[][] grad = gradients.get(particule.getTeam());
@@ -129,7 +129,7 @@ public final class GameStep {
     }
 
     /**
-     * Fait agir une particule selon les règles (priorités 1 à 7 du sujet).
+     * Fait agir une particule selon les règles .
      * <p>
      * La particule observe ses 4 voisines (haut/bas/gauche/droite) et choisit la première action applicable :
      * déplacement (principale, bonne, acceptable), attaque (principale, bonne), transfert (principale alliée),
@@ -311,6 +311,8 @@ public final class GameStep {
             TeamColor old = victim.getTeam();
             victim.convertTo(attacker.getTeam());
             victim.setEnergy(GameRules.MIN_ENERGY);
+            //seulemtn pour vérifier rapidement si les conversions se font bien
+            //SoundManager.getInstance().playConversion();
             Player oldOwner = byColor.get(old);
             if (oldOwner != null) {
                 oldOwner.removeParticule(victim);

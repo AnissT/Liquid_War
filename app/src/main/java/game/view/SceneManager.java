@@ -13,7 +13,7 @@ import javafx.stage.Stage;
 import javafx.scene.text.Font;
 import game.view.GameScene;
 import javafx.scene.paint.Color;
-
+import game.audio.SoundManager;
 
 
 /**
@@ -248,6 +248,7 @@ public class SceneManager {
      * <p>La mise en page utilise un VBox centré avec un espacement vertical et un fond en dégradé noir.</p>
     */
     public void showMainMenu() {
+        SoundManager.getInstance().playMenuMusic();
         VBox menuBox = new VBox(40);
         menuBox.setStyle("-fx-alignment: center; -fx-background-color: linear-gradient(to bottom, #000000ff, #000000ff); -fx-padding: 50;");
 
@@ -260,10 +261,25 @@ public class SceneManager {
         Button helpBtn = createNeonButton("Aide");
         Button quitBtn = createNeonButton("Quitter");
 
-        playBtn.setOnAction(e -> showStartMenu());
-        optionsBtn.setOnAction(e -> showOptionsMenu());
-        helpBtn.setOnAction(e -> showHelpScene());
-        quitBtn.setOnAction(e -> primaryStage.close());
+        playBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            showStartMenu();
+        });
+        
+        optionsBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            showOptionsMenu();
+        });
+        
+        helpBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            showHelpScene();
+        });
+        
+        quitBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            primaryStage.close();
+        });
 
         menuBox.getChildren().addAll(title, playBtn, optionsBtn, helpBtn, quitBtn);
 
@@ -307,6 +323,9 @@ public class SceneManager {
     * </p>
     */
     public void showStartMenu() {
+        if (!SoundManager.getInstance().isEnabled()) {
+            SoundManager.getInstance().playMenuMusic();
+        }   
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: linear-gradient(to bottom, #000000, #0a0a0a); -fx-padding: 30;");
 
@@ -375,6 +394,7 @@ public class SceneManager {
 
 
         localBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
             localEnabled[0] = !localEnabled[0];
         
             if (localEnabled[0]) {
@@ -398,7 +418,6 @@ public class SceneManager {
             localBtn.setDisable(numPlayers != 2);
         });
 
-        // --- Carte ---
         HBox mapRow = new HBox(15);
         mapRow.setAlignment(Pos.CENTER);
         Label mapLabel = new Label("Carte :");
@@ -412,7 +431,6 @@ public class SceneManager {
 
         mapRow.getChildren().addAll(mapLabel, mapBox);
 
-        // --- Difficulté ---
         HBox difficultyRow = new HBox(15);
         difficultyRow.setAlignment(Pos.CENTER);
         Label difficultyLabel = new Label("Difficulté :");
@@ -429,14 +447,22 @@ public class SceneManager {
         centerBox.getChildren().addAll(playersRow, colorsBox, mapRow, difficultyRow);
         root.setCenter(centerBox);
 
-        // ----- BOUTONS EN BAS -----
-        HBox bottomRow = new HBox(600); // séparation pour aligner gauche/droite
+        HBox bottomRow = new HBox(600); 
         bottomRow.setAlignment(Pos.CENTER);
         Button backBtn = createNeonButton("Retour");
         Button startBtn = createNeonButton("Démarrer");
 
-        backBtn.setOnAction(e -> showMainMenu());
-        startBtn.setOnAction(e -> showGameScene());
+        backBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            showMainMenu();
+        });
+        
+        startBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            SoundManager.getInstance().stopMusic(); 
+            showGameScene();
+            SoundManager.getInstance().playGameMusic(); 
+        });
 
 
         bottomRow.getChildren().addAll(backBtn, startBtn);
@@ -509,10 +535,20 @@ public class SceneManager {
         Button backBtn = createNeonButton("Retour");
 
         applyBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            
+            String soundChoice = soundBox.getValue();
+            boolean soundEnabled = soundChoice.equals("Activer");
+            SoundManager.getInstance().setEnabled(soundEnabled);
+            
             applyBtn.setDisable(true);
         });
 
-        backBtn.setOnAction(e -> showMainMenu());
+        backBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            showMainMenu();
+        });
+
         bottomRow.getChildren().addAll(applyBtn, backBtn);
         root.setBottom(bottomRow);
 
@@ -561,7 +597,10 @@ public class SceneManager {
         rules.setWrapText(true);
 
         Button backBtn = createNeonButton("Retour");
-        backBtn.setOnAction(e -> showMainMenu());
+        backBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            showMainMenu();
+        });
 
         root.getChildren().addAll(title, rules, backBtn);
 
@@ -596,13 +635,15 @@ public class SceneManager {
 
             // Reprendre la partie en cours
         resumeBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
             currentGameScene.resumeSimulation();
             primaryStage.setScene(currentGameScene.getScene());
         });
         
-        // Retour au menu principal
         menuBtn.setOnAction(e -> {
-            currentGameScene = null; // optionnel : on détruit la partie
+            SoundManager.getInstance().playButtonClick();
+            SoundManager.getInstance().stopMusic(); // ← Arrêter musique jeu
+            currentGameScene = null;
             showMainMenu();
         });
 
@@ -651,8 +692,15 @@ public class SceneManager {
         buttonsRow.setAlignment(javafx.geometry.Pos.CENTER);
         Button backBtn = createNeonButton("Retour au menu");
         Button replayBtn = createNeonButton("Rejouer");
-        backBtn.setOnAction(e -> showMainMenu());
-        replayBtn.setOnAction(e -> showStartMenu());
+        backBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            showMainMenu();
+        });
+        
+        replayBtn.setOnAction(e -> {
+            SoundManager.getInstance().playButtonClick();
+            showStartMenu();
+        });
         buttonsRow.getChildren().addAll(backBtn, replayBtn);
 
         root.getChildren().addAll(title, winnerLabel, timeLabel, buttonsRow);
