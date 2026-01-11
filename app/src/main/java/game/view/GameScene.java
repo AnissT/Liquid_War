@@ -35,8 +35,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   <li>De l'affichage du HUD (chrono et barres de progression)</li>
  *   <li>Du lancement et de l'exécution de la boucle de jeu</li>
  *   <li>De la gestion des entrées utilisateur (souris, clavier)</li>
- *   <li>D'un thread séparé pour la simulation (threads virtuels Java 21)</li>
- *   <li>De la gestion de la pause (touche ESC)</li>
+ *   <li>D'un thread séparé pour la simulation (threads virtuels )</li>
  * </ul>
  */
 public class GameScene {
@@ -95,11 +94,9 @@ public class GameScene {
      */
     public GameScene(SceneManager sceneManager, GameConfig config) {
 
-        // ----- Layout principal -----
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: black;");
 
-        // ----- HUD à gauche -----
         VBox leftPanel = new VBox(20);
         leftPanel.setPrefWidth(260);
         leftPanel.setStyle("-fx-padding: 20;");
@@ -138,7 +135,6 @@ public class GameScene {
 
         state = GameFactory.create(config);
 
-        // ----- Gestion de la souris pour le joueur humain -----
         mouseCtrl = null;
         Player mousePlayer = null;
 
@@ -178,7 +174,6 @@ public class GameScene {
         canvas.setFocusTraversable(true);
         canvas.requestFocus();
 
-        // Gestion de la pause avec la touche ESC
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
                 pauseSimulation();
@@ -196,7 +191,6 @@ public class GameScene {
             }
         });
 
-        // Chrono 
         startTime = System.currentTimeMillis();
         // Démarre la simulation dans un thread séparé
         startSimulation();
@@ -265,7 +259,6 @@ public class GameScene {
                                 try {
                                     GameLoop.tick(state);
                                 } catch (Exception e) {
-                                    // Log l'erreur mais continue la simulation
                                     System.err.println("Erreur simulation: " + e.getMessage());
                                     e.printStackTrace();
                                 }
@@ -273,7 +266,6 @@ public class GameScene {
 
                             lastTime = currentTime;
                         } else {
-                            // Dormir le temps restant pour économiser le CPU
                             try {
                                 long sleepTime = (targetFrameTime - elapsed) / 1_000_000; // ns → ms
                                 if (sleepTime > 0) {
@@ -281,7 +273,7 @@ public class GameScene {
                                 }
                             } catch (InterruptedException e) {
                                 Thread.currentThread().interrupt();
-                                break; // Sortie propre du thread
+                                break; 
                             }
                         }
                     }
@@ -298,7 +290,7 @@ public class GameScene {
         
         if (simulationThread != null && simulationThread.isAlive()) {
             try {
-                simulationThread.join(1000); // Attend max 1 seconde
+                simulationThread.join(1000); 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -466,7 +458,10 @@ public class GameScene {
     public Scene getScene() {
         return scene;
     }
-    
+    /**
+     * Retourne la taille d'une cellule en pixels.
+     * @return
+     */
     public int getCELL() {
         return CELL;
     }

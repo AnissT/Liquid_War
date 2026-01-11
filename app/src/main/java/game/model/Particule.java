@@ -3,25 +3,25 @@ package game.model;
 import java.awt.Point;
 
 /**
- * Représente un soldat dans le jeu Liquid War.
+ * Représente un Particule dans le jeu Liquid War.
  * <p>
- * Chaque soldat appartient à une équipe ({@link TeamColor}), possède une énergie et se trouve à une
+ * Chaque Particule appartient à une équipe ({@link TeamColor}), possède une énergie et se trouve à une
  * position spécifique sur la carte. Cette classe fournit des méthodes pour gérer
- * l'énergie, vérifier si le soldat est vivant et changer d'équipe.
+ * l'énergie, vérifier si le Particule est vivant et changer d'équipe.
  * </p>
  */
-public class Particule {
+public final class Particule {
 
     private int energy; 
     private TeamColor team; 
     private Point currentPosition; 
 
     /**
-     * Initialise un soldat avec son énergie, son équipe et sa position.
+     * Initialise un Particule avec son énergie, son équipe et sa position.
      *
-     * @param energy          l'énergie initiale du soldat
-     * @param team            l'équipe du soldat
-     * @param currentPosition la position actuelle du soldat sur la carte
+     * @param energy          l'énergie initiale du Particule
+     * @param team            l'équipe du Particule
+     * @param currentPosition la position actuelle du Particule sur la carte
      */
     public Particule(int energy, TeamColor team, Point currentPosition) {
         this.energy = energy;
@@ -30,7 +30,7 @@ public class Particule {
     }
 
     /**
-     * Retourne l'énergie du soldat.
+     * Retourne l'énergie du Particule.
      *
      * @return l'énergie actuelle
      */
@@ -39,7 +39,7 @@ public class Particule {
     }
 
     /**
-     * Retourne l'équipe du soldat.
+     * Retourne l'équipe du Particule.
      *
      * @return l'équipe
      */
@@ -48,7 +48,7 @@ public class Particule {
     }
 
     /**
-     * Retourne la position actuelle du soldat.
+     * Retourne la position actuelle du Particule.
      *
      * @return la position
      */
@@ -57,7 +57,7 @@ public class Particule {
     }
 
     /**
-     * Définit l'énergie du soldat.
+     * Définit l'énergie du Particule.
      *
      * @param energy la nouvelle énergie
      */
@@ -66,7 +66,7 @@ public class Particule {
     }
 
     /**
-     * Définit l'équipe du soldat.
+     * Définit l'équipe du Particule.
      *
      * @param team la nouvelle équipe
      */
@@ -75,7 +75,7 @@ public class Particule {
     }
 
     /**
-     * Définit la position actuelle du soldat.
+     * Définit la position actuelle du Particule.
      *
      * @param currentPosition la nouvelle position
      */
@@ -84,7 +84,7 @@ public class Particule {
     }
 
     /**
-     * Diminue l'énergie du soldat d'un montant donné.
+     * Diminue l'énergie du Particule d'un montant donné.
      *
      * @param amount le montant à soustraire
      */
@@ -93,7 +93,7 @@ public class Particule {
     }
 
     /**
-     * Augmente l'énergie du soldat d'un montant donné.
+     * Augmente l'énergie du Particule d'un montant donné.
      *
      * @param amount le montant à ajouter
      */
@@ -102,7 +102,7 @@ public class Particule {
     }
 
     /**
-     * Vérifie si le soldat est encore vivant.
+     * Vérifie si le Particule est encore vivant.
      *
      * @return {@code true} si l'énergie est supérieure à 0, {@code false} sinon
      */
@@ -111,9 +111,9 @@ public class Particule {
     }
 
     /**
-     * Convertit le soldat vers une nouvelle équipe.
+     * Convertit le Particule vers une nouvelle équipe.
      *
-     * @param newTeam l'équipe vers laquelle le soldat est converti
+     * @param newTeam l'équipe vers laquelle le Particule est converti
      */
     public void convertTo(TeamColor newTeam) {
         this.team = newTeam; 

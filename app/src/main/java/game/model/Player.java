@@ -5,14 +5,14 @@ import java.awt.Point;
 import java.util.HashSet; 
 
 /**
- * Représente un joueur dans le jeu Liquid War.
+ * Représente un joueur dans le jeu
  * <p>
  * Chaque joueur possède une équipe de particules (Particule), un objectif (target)   
  * qu'il peut déplacer librement sur la carte, ainsi qu'une couleur d'équipe. La classe fournit des méthodes pour 
  * gérer l'équipe et accéder/modifier la cible.
  * </p>
  */
-public class Player {
+public final class Player {
 
     private Set<Particule> team; 
     private Point target; 

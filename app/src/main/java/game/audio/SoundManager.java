@@ -21,10 +21,8 @@ public final class SoundManager {
     
     private static SoundManager instance;
     
-    /** Lecteur de musique actuel */
     private MediaPlayer currentMusic;
     
-    /** Sons courts pré-chargés */
     private AudioClip clickSound;
     private AudioClip conversionSound;
     private AudioClip victorySound;
@@ -32,7 +30,6 @@ public final class SoundManager {
     /** État global du son */
     private boolean enabled = true;
     
-    /** Volume (0.0 à 1.0) */
     private double musicVolume = 0.3;
     private double sfxVolume = 0.3;
     
@@ -42,7 +39,6 @@ public final class SoundManager {
      */
     private SoundManager() {
         try {
-            // Charger les effets sonores (fichiers courts)
             clickSound = loadAudioClip("/sounds/sfx/click.wav");
             conversionSound = loadAudioClip("/sounds/sfx/convert.wav");
             victorySound = loadAudioClip("/sounds/sfx/victory.wav");
