@@ -66,7 +66,7 @@ public final class GameFactory {
         return switch (pc.difficulty()) {
             case EASY -> new FixedTargetAI();
             case MEDIUM -> new RandomTargetAI(seed, 30);
-            case HARD -> new RandomTargetAI(seed, 15); // placeholder
+            case HARD -> new HunterTargetAI(seed, 12, 3);
         };
     }
 
@@ -91,6 +91,9 @@ public final class GameFactory {
      * @throws IllegalStateException    si le placement aléatoire échoue à placer toutes les particules
      */
     public static GameState create(GameConfig config) {
+        Objects.requireNonNull(config, "config");
+        Objects.requireNonNull(config.players, "players");
+
         // ========== CRÉATION DE LA MAP VIA MAPFACTORY ==========
         GameMap map;
         
@@ -108,16 +111,19 @@ public final class GameFactory {
         }
         List<Player> players = new ArrayList<>();
         Map<TeamColor, TargetController> controllers = new HashMap<>();
+
         int i = 0;
-        for (GameConfig.PlayerConfig pc : config.players()) {
+        for (GameConfig.PlayerConfig pc : config.players) {
             Player p = new Player();
             p.setTeamColor(pc.color());
             p.setTarget(defaultStartTarget(map, i));
             players.add(p);
-            controllers.put(pc.color(), buildController(pc, config.randomSeed() + i));
+
+            controllers.put(pc.color(), buildController(pc, config.randomSeed + i));
             i++;
         }
-        spawnBasic(map, players, config.particlesPerPlayer(), config.randomSeed());
+
+        spawnBasic(map, players, config.particlesPerPlayer, config.randomSeed);
         return new GameState(map, players, controllers, 0L);
     }
 

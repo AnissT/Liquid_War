@@ -3,6 +3,9 @@ package game.view;
 import game.logic.*;
 import game.logic.GameConfig.*;
 import game.controller.HumanPointerController;
+import game.controller.KeyboardTargetController;
+import game.controller.TargetController;
+import game.model.Player;
 import game.model.TeamColor;
 import game.model.Tile;
 import game.model.TileType;
@@ -64,6 +67,10 @@ public class GameScene {
     /** Flag thread-safe pour contrôler l'exécution de la simulation */
     private final AtomicBoolean running = new AtomicBoolean(false);
 
+    private HumanPointerController mouseCtrl;
+
+    private KeyboardTargetController keyCtrl;
+
     /** Thread virtuel dédié à la simulation */
     private Thread simulationThread;
 
@@ -88,7 +95,7 @@ public class GameScene {
      *
      * @param sceneManager gestionnaire des scènes (pause, menu, etc.)
      */
-    public GameScene(SceneManager sceneManager) {
+    public GameScene(SceneManager sceneManager, GameConfig config) {
 
         // ----- Layout principal -----
         BorderPane root = new BorderPane();
@@ -131,43 +138,63 @@ public class GameScene {
         root.setCenter(canvas);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        int mapWidth  = (int) (canvas.getWidth()  / CELL);
-        int mapHeight = (int) (canvas.getHeight() / CELL);
-
-        GameConfig config = new GameConfig(
-                mapWidth, mapHeight,MapFactory.MapPreset.RANDOM,
-                null,
-                750,
-                123L,
-                false,
-                false,
-                List.of(
-                        new PlayerConfig(TeamColor.RED, PlayerKind.HUMAN, Difficulty.EASY, ControlScheme.MOUSE),
-                        new PlayerConfig(TeamColor.BLUE, PlayerKind.AI, Difficulty.MEDIUM, ControlScheme.MOUSE)
-                )
-        );
-
         state = GameFactory.create(config);
-        if (config.soundEnabled()) {
-            SoundManager.getInstance().playGameMusic();
+
+        // ----- Gestion de la souris pour le joueur humain -----
+        mouseCtrl = null;
+        Player mousePlayer = null;
+
+        keyCtrl = null;
+        Player keyPlayer = null;
+
+        for (Player p : state.getPlayers()) {
+            TargetController tc = state.getControllers().get(p.getTeamColor());
+            if (tc instanceof HumanPointerController h) {
+                mouseCtrl = h;
+                mousePlayer = p;
+            } else if (tc instanceof KeyboardTargetController k) {
+                keyCtrl = k;
+                keyPlayer = p;
+            }
         }
-        var ctrl = state.getControllers().get(TeamColor.RED);
-        HumanPointerController mouseCtrl =
-                (ctrl instanceof HumanPointerController h) ? h : null;
+       
+        if (mouseCtrl != null && mousePlayer != null) {
+            mouseCtrl.setDesiredTarget(mousePlayer.getTarget());
+        }
+
+        if (keyCtrl != null && keyPlayer != null) {
+            keyCtrl.setTarget(keyPlayer.getTarget());
+        }          
 
         canvas.addEventHandler(MouseEvent.MOUSE_MOVED, e -> {
             if (mouseCtrl == null) return;
             int x = (int) (e.getX() / CELL);
             int y = (int) (e.getY() / CELL);
-            mouseCtrl.setDesiredTarget(new Point(x, y));
+            synchronized (state) {
+                mouseCtrl.setDesiredTarget(new Point(x, y));
+            }
         });
 
         scene = new Scene(root, 1300, 800);
 
+        canvas.setFocusTraversable(true);
+        canvas.requestFocus();
+
+        // Gestion de la pause avec la touche ESC
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
                 pauseSimulation();
                 sceneManager.showPauseScene();
+            }
+
+            synchronized (state) {
+                if (keyCtrl != null) keyCtrl.keyDown(e.getCode());
+            }
+        });
+
+        scene.setOnKeyReleased(e -> {
+            synchronized (state) {
+                if (keyCtrl != null) keyCtrl.keyUp(e.getCode());
             }
         });
 

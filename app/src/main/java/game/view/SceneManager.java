@@ -1,7 +1,9 @@
 package game.view;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
@@ -11,6 +13,12 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.scene.text.Font;
+import game.logic.GameConfig;
+import game.logic.GameConfig.ControlScheme;
+import game.logic.GameConfig.Difficulty;
+import game.logic.GameConfig.PlayerConfig;
+import game.logic.GameConfig.PlayerKind;
+import game.model.TeamColor;
 import game.view.GameScene;
 import javafx.scene.paint.Color;
 import game.audio.SoundManager;
@@ -45,6 +53,16 @@ public class SceneManager {
 
     private GameScene currentGameScene;
 
+    // Options persistantes (menu Options)
+    private int cfgWidth = (int) (1008  / 8);;
+    private int cfgHeight = (int) (780 / 8);
+    private boolean cfgSoundEnabled = true;
+
+    // Valeurs par défaut (tu peux les exposer plus tard dans l’UI)
+    private int cfgParticlesPerPlayer = 650;
+    private long cfgRandomSeed = 123L;  // ou System.nanoTime() si tu veux du “vrai random”
+    private String cfgMapId = null;     // null = aléatoire
+
 
     /**
      * Constructeur privé pour respecter le patron Singleton.
@@ -56,10 +74,34 @@ public class SceneManager {
         this.primaryStage.setResizable(false); 
 
         // Charger la police Orbitron depuis resources/fonts
-        retroFont = Font.loadFont(
-            getClass().getResource("/fonts/Orbitron-Regular.ttf").toExternalForm(),
-            24
-        );
+        // Charger la police Orbitron depuis resources/fonts
+        var url = getClass().getResource("/fonts/Orbitron-Regular.ttf");
+        if (url != null) {
+            retroFont = Font.loadFont(url.toExternalForm(), 24);
+        }
+        if (retroFont == null) {
+            // Fallback si la font ne charge pas (très important)
+            retroFont = Font.font("System", 24);
+        }
+    }
+
+        private static TeamColor parseColor(String s) {
+        return switch (s) {
+            case "Rouge" -> TeamColor.RED;
+            case "Bleu" -> TeamColor.BLUE;
+            case "Vert" -> TeamColor.GREEN;
+            case "Jaune" -> TeamColor.YELLOW;
+            default -> throw new IllegalArgumentException("Couleur inconnue: " + s);
+        };
+    }
+
+    private static Difficulty parseDifficulty(String s) {
+        return switch (s) {
+            case "Facile" -> Difficulty.EASY;
+            case "Moyen" -> Difficulty.MEDIUM;
+            case "Difficile" -> Difficulty.HARD;
+            default -> throw new IllegalArgumentException("Difficulté inconnue: " + s);
+        };
     }
 
     /**
@@ -76,18 +118,19 @@ public class SceneManager {
         return instance;
     }
 
-    /**
-     * Affiche la scène de jeu principale.
-     * <p>
-     * Crée une nouvelle GameScene si aucune partie n'est en cours,
-     * sinon reprend la partie existante. Utile pour démarrer ou
-     * reprendre le jeu depuis le menu pause.
-     * </p>
-     */
+    // Reprendre une partie existante (pause)
     public void showGameScene() {
         if (currentGameScene == null) {
-            currentGameScene = new GameScene(this);
+            // si on n’a pas de partie, on renvoie au menu de start
+            showStartMenu();
+            return;
         }
+        primaryStage.setScene(currentGameScene.getScene());
+    }
+
+    // Lancer une nouvelle partie avec une config
+    public void showGameScene(GameConfig config) {
+        currentGameScene = new GameScene(this, config);
         primaryStage.setScene(currentGameScene.getScene());
     }
 
@@ -109,7 +152,7 @@ public class SceneManager {
      */
     private Button createNeonButton(String text) {
         Button btn = new Button(text);
-        btn.setFont(retroFont);
+        btn.setFont(retroFont != null ? retroFont : Font.font("System", 24));
         btn.setStyle(
             "-fx-background-color: transparent;" +
             "-fx-text-fill: cyan;" +
@@ -330,7 +373,7 @@ public class SceneManager {
         root.setStyle("-fx-background-color: linear-gradient(to bottom, #000000, #0a0a0a); -fx-padding: 30;");
 
         Label title = new Label("Configurer la partie");
-        title.setFont(Font.font(retroFont.getName(), 60));
+        title.setFont(Font.font(retroFont.getFamily(), 60));
         title.setTextFill(Color.CYAN);
         title.setAlignment(Pos.CENTER);
         BorderPane.setAlignment(title, Pos.CENTER);
@@ -454,13 +497,68 @@ public class SceneManager {
 
         backBtn.setOnAction(e -> {
             SoundManager.getInstance().playButtonClick();
-            showMainMenu();
+            showMainMenu());
         });
-        
         startBtn.setOnAction(e -> {
+            int numPlayers = numPlayersBox.getValue();
+
+            // local uniquement si 2 joueurs ET bouton local activé
+            boolean local = (numPlayers == 2) && localEnabled[0];
+
+            // mapId
+            String mapChoice = mapBox.getValue();
+            String mapId = "Aléatoire".equals(mapChoice) ? null : mapChoice;
+
+            // difficulté globale pour les IA
+            GameConfig.Difficulty aiDiff = parseDifficulty(difficultyBox.getValue());
+
+            // Check couleurs uniques (sinon ton GameFactory va faire n’importe quoi côté controllers)
+            Set<TeamColor> used = new HashSet<>();
+            for (int i = 0; i < numPlayers; i++) {
+                TeamColor c = parseColor(playerColorBoxes.get(i).getValue());
+                if (!used.add(c)) {
+                    Alert a = new Alert(Alert.AlertType.ERROR);
+                    a.setTitle("Configuration invalide");
+                    a.setHeaderText("Deux joueurs ont la même couleur");
+                    a.setContentText("Chaque joueur doit avoir une couleur différente.");
+                    a.showAndWait();
+                    return;
+                }
+            }
+
+            // ---- Build GameConfig via ton Builder ----
+            List<GameConfig.PlayerConfig> pcs = new ArrayList<>();
+
+            // J1 = humain souris (ton design actuel)
+            TeamColor c1 = parseColor(playerColorBoxes.get(0).getValue());
+            pcs.add(GameConfig.PlayerConfig.human(c1, GameConfig.ControlScheme.MOUSE));
+
+            // J2..Jn
+            for (int i = 2; i <= numPlayers; i++) {
+                TeamColor ci = parseColor(playerColorBoxes.get(i - 1).getValue());
+
+                if (i == 2 && local) {
+                    // joueur 2 local = humain clavier
+                    pcs.add(GameConfig.PlayerConfig.human(ci, GameConfig.ControlScheme.KEYS));
+                } else {
+                    // sinon IA
+                    pcs.add(GameConfig.PlayerConfig.ai(ci, aiDiff));
+                }
+            }
+
+            GameConfig config = GameConfig.builder()
+                .width(cfgWidth)
+                .height(cfgHeight)
+                .mapId(mapId)
+                .particlesPerPlayer(cfgParticlesPerPlayer)
+                .randomSeed(cfgRandomSeed)
+                .localMultiplayer(local)
+                .soundEnabled(cfgSoundEnabled)
+                .setPlayers(pcs)   // ← ton helper prévu pour “slots” J1..J4
+                .build();
             SoundManager.getInstance().playButtonClick();
-            SoundManager.getInstance().stopMusic(); 
-            showGameScene();
+            SoundManager.getInstance().stopMusic();
+            showGameScene(config);
             SoundManager.getInstance().playGameMusic(); 
         });
 
@@ -492,7 +590,7 @@ public class SceneManager {
         root.setStyle("-fx-background-color: black; -fx-padding: 20;");
 
         Label title = new Label("Options");
-        title.setFont(Font.font(retroFont.getName(), 60));
+        title.setFont(Font.font(retroFont.getFamily(), 60));
         title.setTextFill(Color.CYAN);
         title.setAlignment(Pos.CENTER);
         BorderPane.setAlignment(title, Pos.CENTER);
@@ -535,12 +633,15 @@ public class SceneManager {
         Button backBtn = createNeonButton("Retour");
 
         applyBtn.setOnAction(e -> {
+            // Son
+            cfgSoundEnabled = "Activer".equals(soundBox.getValue());
+
             SoundManager.getInstance().playButtonClick();
             
             String soundChoice = soundBox.getValue();
             boolean soundEnabled = soundChoice.equals("Activer");
             SoundManager.getInstance().setEnabled(soundEnabled);
-            
+
             applyBtn.setDisable(true);
         });
 
@@ -576,7 +677,7 @@ public class SceneManager {
 
 
         Label title = new Label("Règles du jeu");
-        title.setFont(Font.font(retroFont.getName(), 60));
+        title.setFont(Font.font(retroFont.getFamily(), 60));
         title.setTextFill(Color.CYAN);
 
         Label rules = new Label(
