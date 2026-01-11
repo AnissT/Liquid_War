@@ -7,12 +7,9 @@ import game.model.Player;
 import java.awt.Point;
 
 /**
- * IA "facile" dont la cible est fixe.
- *
+ * Intelligence artificielle simple qui fixe la cible du joueur au centre de la carte.
  * <p>
- * À chaque tick, cette IA place la cible du joueur au centre de la carte
- * ({@code (width/2, height/2)}). Elle ne tient pas compte des ennemis ni
- * des obstacles : c'est un comportement volontairement basique.
+ * À chaque tick, la cible de l'ordinateur est mise à jour pour être au centre de la carte courante.
  * </p>
  */
 public final class FixedTargetAI implements TargetController {

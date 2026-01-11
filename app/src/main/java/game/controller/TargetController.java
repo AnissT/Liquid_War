@@ -17,7 +17,6 @@ import game.model.Player;
  * <p>
  * Cette interface ne gère pas l'affichage (UI).
  * Elle est appelée à chaque tick par la boucle de jeu (ex: {@code GameLoop.tick}).
- * </p>
  */
 public interface TargetController {
     /**

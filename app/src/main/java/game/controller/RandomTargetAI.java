@@ -17,9 +17,7 @@ import java.util.Random;
  *       la cible n'est pas modifiée ;</li>
  *   <li>dès que le tick courant atteint {@code nextChangeTick}, une nouvelle cible aléatoire
  *       (x,y) est tirée uniformément dans les bornes de la carte, puis appliquée au joueur.</li>
- * </ul>
- * </p>
- *
+ * </ul> 
  * <p>
  * La période de changement est paramétrable via {@code periodTicks} (minimum 1).
  * Un {@code seed} permet de rendre le comportement déterministe (utile pour les tests).

@@ -15,8 +15,6 @@ import java.util.Random;
  *   <li>Une map avec obstacles aléatoires (RANDOM)</li>
  *   <li>Une map artistique personnalisée (ARTISTIC)</li>
  * </ul>
- * </p>
- * </pre>
  */
 public final class MapFactory {
     

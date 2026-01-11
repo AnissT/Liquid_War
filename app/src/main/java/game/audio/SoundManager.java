@@ -12,7 +12,6 @@ import javafx.scene.media.MediaPlayer;
  *   <li><b>Musiques</b> : fichiers longs, joués en boucle (menu, jeu)</li>
  *   <li><b>Effets sonores (SFX)</b> : sons courts (clics, conversions, victoire)</li>
  * </ul>
- * </p>
  * <p>
  * <b>Patron de conception</b> : Singleton
  * </p>

@@ -10,22 +10,18 @@ import java.util.Objects;
 import game.model.TeamColor;
 
 /**
- * Configuration immuable d'une partie.
+ * Configuration immuable d'une partie de Liquid War.
  * <p>
- * Cette configuration est construite à partir des choix de l'utilisateur dans les menus
- * (taille de carte, nombre de joueurs, types de joueurs, difficultés, contrôles, etc.).
- * Elle sert ensuite à instancier l'état du jeu via {@code GameFactory}.
+ * Contient les paramètres nécessaires pour initialiser une partie :
  * </p>
- *
- * @param width             largeur de la carte (en tuiles)
- * @param height            hauteur de la carte (en tuiles)
- * @param mapPreset         preset de map prédéfini (EMPTY, MAZE, etc.)
- * @param customMapId             identifiant de la carte (ex: nom de preset). 
- * @param particlesPerPlayer nombre de particules à créer par joueur au démarrage
- * @param randomSeed        graine utilisée pour rendre la génération / le placement déterministe si besoin
- * @param localMultiplayer  {@code true} si plusieurs joueurs humains jouent sur la même machine
- * @param soundEnabled      {@code true} si le son est activé (option UI)
- * @param players           configuration des joueurs (entre 1 et 4)
+ * <ul>
+ *   <li>Dimensions de la carte.</li>
+ *   <li>Identifiant de la carte (optionnel).</li>
+ *   <li>Nombre de particules par joueur.</li>
+ *   <li>Graine aléatoire pour la génération de la carte et le placement des particules.</li>
+ *   <li>Liste des joueurs avec leur configuration (équipe, type, difficulté, schéma de contrôle).</li>
+ *   <li>Options diverses (multijoueur local, son activé).</li>
+ * </ul>
  */
 public class GameConfig {
 
@@ -116,15 +112,15 @@ public class GameConfig {
     }
 
     /**
-     * Retourne un constructeur de configuration de partie.
-     * @return
+     * Retourne un builder  de configuration de partie.
+     * @return le builder
      */
     public static Builder builder() {
         return new Builder();
     }
 
     /**
-     * Constructeur de configuration de partie.
+     * builder de configuration de partie.
      * <p>
      * Utilise le pattern "Builder" pour faciliter la création d'instances de {@link GameConfig}.
      * </p> 
@@ -142,7 +138,7 @@ public class GameConfig {
         /**
          * Définit la largeur de la carte.
          * @param width
-         * @return
+         * @return  le builder avec la largeur définie
          */
         public Builder width(int width) {
             if(width <= 0) {
@@ -154,7 +150,7 @@ public class GameConfig {
         /**
          * Définit la hauteur de la carte.
          * @param height
-         * @return
+         * @return le builder avec la hauteur définie
          */
         public Builder height(int height) { 
             if(height <= 0) {
@@ -166,8 +162,8 @@ public class GameConfig {
 
         /**
          * Définit l'identifiant de la carte.
-         * @param mapId
-         * @return
+         * @param mapId l'identifiant de la carte 
+         * @return  le builder avec l'identifiant de la carte défini
          */
         public Builder mapId(String mapId) {
             this.mapId = mapId;
@@ -175,8 +171,8 @@ public class GameConfig {
         }
         /**
          * Définit le nombre de particules par joueur.
-         * @param n
-         * @return
+         * @param   n   le nombre de particules par joueur
+         * @return le builder avec le nombre de particules par joueur défini
          */
         public Builder particlesPerPlayer(int n) {
             if(n <= 0) {
@@ -187,8 +183,8 @@ public class GameConfig {
         }
         /**
          * Définit la graine aléatoire.         
-         * @param seed
-         * @return
+         * @param seed  la graine
+         * @return le builder avec la graine définie
          */
         public Builder randomSeed(long seed) {
             this.randomSeed = seed;
@@ -196,8 +192,8 @@ public class GameConfig {
         }
         /**
          * Définit si la partie est en multijoueur local.
-         * @param b
-         * @return
+         * @param b  booléen indiquant si la partie est en multijoueur local
+         * @return  le builder avec le mode multijoueur local défini
          */
         public Builder localMultiplayer(boolean b) {
             this.localMultiplayer = b;
@@ -205,8 +201,8 @@ public class GameConfig {
         }
         /**
          * Définit si le son est activé.
-         * @param b
-         * @return
+         * @param b booléen indiquant si le son est activé
+         * @return le builder avec l'option son définie
          */ 
         public Builder soundEnabled(boolean b) {
             this.soundEnabled = b;
@@ -214,7 +210,7 @@ public class GameConfig {
         }
         /**
          * Vide la liste des joueurs.
-         * @return
+         * @return le builder avec la liste des joueurs vidée
          */
         public Builder clearPlayers() {
             this.players.clear();
@@ -222,8 +218,8 @@ public class GameConfig {
         }
         /**
          * Ajoute un joueur à la configuration.
-         * @param pc
-         * @return
+         * @param pc la configuration du joueur à ajouter
+         * @return le builder avec le joueur ajouté
          */
         public Builder addPlayer(PlayerConfig pc) {
             this.players.add(Objects.requireNonNull(pc));
@@ -232,8 +228,8 @@ public class GameConfig {
 
         /**
          * Définit la liste des joueurs.
-         * @param pcs
-         * @return
+         * @param pcs la liste des configurations de joueurs
+         * @return le builder avec la liste des joueurs définie
          */
         public Builder setPlayers(List<PlayerConfig> pcs) {
             Objects.requireNonNull(pcs, "players");
@@ -248,8 +244,8 @@ public class GameConfig {
             return this;
         }
         /**
-         * Construit la configuration de partie.
-         * @return
+         * build la configuration de partie.
+         * @return une instance de GameConfig
          */
         public GameConfig build() {
             return new GameConfig(this);

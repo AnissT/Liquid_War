@@ -18,13 +18,9 @@ import java.awt.Point;
  *   <li>Flèches (↑ ↓ ← →)</li>
  *   <li>WASD (W S A D)</li>
  * </ul>
- * </p>
- *
- * <p>
  * À chaque tick (via {@link #updateTarget(GameState, Player)}), la cible est déplacée
  * selon les touches actives, puis contrainte aux limites de la carte (clamp).
  * Enfin, la cible du {@link Player} est mise à jour avec une copie du point.
- * </p>
  */
 public final class KeyboardTargetController implements TargetController {
     /** Position cible courante (en tuiles). */
@@ -116,7 +112,6 @@ public final class KeyboardTargetController implements TargetController {
      *   <li>Contraint la cible aux bornes de la carte.</li>
      *   <li>Applique la cible au joueur (copie défensive du {@link Point}).</li>
      * </ol>
-     * </p>
      *
      * @param state  état courant du jeu (pour récupérer la taille de la carte)
      * @param player joueur dont la cible est mise à jour
