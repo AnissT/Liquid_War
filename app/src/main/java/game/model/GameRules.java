@@ -15,19 +15,19 @@ public final class GameRules {
      * la particule est convertie vers l'équipe de l'attaquant.
      * </p>
      */
-    public static final int MIN_ENERGY = 1;
+    public static final int MIN_ENERGY = 100;
     /**
      * Énergie maximale d'une particule (seuil utilisé pour limiter les transferts).
      */
-    public static final int MAX_ENERGY = 10;
+    public static final int MAX_ENERGY = 1000;
     /**
      * Quantité d'énergie volée lors d'une attaque.
      */
-    public static final int ATTACK_AMOUNT = 1;
+    public static final int ATTACK_AMOUNT = 10 ;       
     /**
      * Quantité d'énergie donnée lors d'un transfert entre alliés.
      */
-    public static final int TRANSFER_AMOUNT = 1;
+    public static final int TRANSFER_AMOUNT = 15;
 
     private GameRules() {}
 
@@ -45,6 +45,6 @@ public final class GameRules {
      * @return {@code true} si le transfert peut être effectué, {@code false} sinon
      */
     public static boolean canTransfer(Particule from, Particule to) {
-        return from.getEnergy() > MIN_ENERGY && to.getEnergy() < MAX_ENERGY && from.getTeam() == to.getTeam();  
+        return from.getEnergy() > MAX_ENERGY/2 && to.getEnergy() < MAX_ENERGY/2 && from.getTeam() == to.getTeam();  
     }
 }

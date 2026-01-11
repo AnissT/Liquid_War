@@ -58,10 +58,8 @@ public class SceneManager {
     private int cfgHeight = (int) (780 / 8);
     private boolean cfgSoundEnabled = true;
 
-    // Valeurs par défaut (tu peux les exposer plus tard dans l’UI)
     private int cfgParticlesPerPlayer = 650;
-    private long cfgRandomSeed = 123L;  // ou System.nanoTime() si tu veux du “vrai random”
-    private String cfgMapId = null;     // null = aléatoire
+    private long cfgRandomSeed = 123L;  // 
 
 
     /**
@@ -74,13 +72,11 @@ public class SceneManager {
         this.primaryStage.setResizable(false); 
 
         // Charger la police Orbitron depuis resources/fonts
-        // Charger la police Orbitron depuis resources/fonts
         var url = getClass().getResource("/fonts/Orbitron-Regular.ttf");
         if (url != null) {
             retroFont = Font.loadFont(url.toExternalForm(), 24);
         }
         if (retroFont == null) {
-            // Fallback si la font ne charge pas (très important)
             retroFont = Font.font("System", 24);
         }
     }
@@ -337,8 +333,8 @@ public class SceneManager {
     *           <li>Indication visuelle du joueur local (étoile jaune)</li>
     *       </ul>
     *   </li>
-    *   <li>Sélectionner la carte (Carte 1 à 4 ou Aléatoire)</li>
-    *   <li>Sélectionner la difficulté (Facile, Moyen, Difficile)</li>
+    *   <li>Sélectionner la carte </li>
+    *   <li>Sélectionner la difficulté de l'IA(Facile, Moyen, Difficile)</li>
     *   <li>Démarrer la partie ou revenir au menu principal</li>
     * </ul>
     *
@@ -503,7 +499,6 @@ public class SceneManager {
             // difficulté globale pour les IA
             GameConfig.Difficulty aiDiff = parseDifficulty(difficultyBox.getValue());
 
-            // Check couleurs uniques (sinon ton GameFactory va faire n’importe quoi côté controllers)
             Set<TeamColor> used = new HashSet<>();
             for (int i = 0; i < numPlayers; i++) {
                 TeamColor c = parseColor(playerColorBoxes.get(i).getValue());
@@ -517,7 +512,7 @@ public class SceneManager {
                 }
             }
 
-            // ---- Build GameConfig via ton Builder ----
+            //  Build GameConfig via le Builder 
             List<GameConfig.PlayerConfig> pcs = new ArrayList<>();
 
             // J1 = humain souris (ton design actuel)
@@ -545,7 +540,7 @@ public class SceneManager {
                 .randomSeed(cfgRandomSeed)
                 .localMultiplayer(local)
                 .soundEnabled(cfgSoundEnabled)
-                .setPlayers(pcs)   // ← ton helper prévu pour “slots” J1..J4
+                .setPlayers(pcs)   
                 .build();
             SoundManager.getInstance().playButtonClick();
             SoundManager.getInstance().stopMusic();
@@ -656,21 +651,19 @@ public class SceneManager {
 
 
         Label title = new Label("Règles du jeu");
-        title.setFont(Font.font(retroFont.getFamily(), 60));
+        title.setFont(Font.font(retroFont.getFamily(), 20));
         title.setTextFill(Color.CYAN);
 
         Label rules = new Label(
-        "Liqui War est un jeu stratégique et rapide où chaque joueur contrôle une armée de particules colorées.\n" +
+        "Liquid War est un jeu stratégique et rapide où chaque joueur contrôle une armée de particules colorées.\n" +
         "L'objectif est de conquérir toutes les particules adverses en utilisant des tactiques intelligentes et des mouvements rapides.\n\n" +
         "Comment jouer :\n" +
         "1. Choisir le nombre de joueurs : une partie peut se jouer seul ou à deux joueurs en local.\n" +
         "2. Sélectionner les couleurs : chaque joueur choisit une couleur pour ses particules.\n" +
-        "3. Choisir la carte : sélectionnez une carte spécifique ou laissez le jeu choisir aléatoirement.\n" +
+        "3. Choisir la carte : sélectionnez une carte spécifique patmi les cartes proposées .\n" +
         "4. Déplacement des particules : elles se déplacent automatiquement vers les cibles de leur équipe.\n" +
         "5. Combat : les particules attaquent automatiquement les ennemis proches. Concentrez vos forces pour submerger l’adversaire.\n" +
-        "6. Fin de la partie : la partie se termine lorsqu’une équipe contrôle toutes les particules. Le vainqueur est affiché avec sa couleur et le temps écoulé.\n\n" +
-        "Astuce stratégique : surveillez la répartition de vos particules et adaptez vos mouvements selon la carte et les positions ennemies.\n" +
-        "Utilisez le menu Options pour ajuster la taille de la carte ou le son selon vos préférences."
+        "Astuce stratégique : surveillez la répartition de vos particules et adaptez vos mouvements selon la carte et les positions ennemies.\n" 
         );
         rules.setFont(retroFont);
         rules.setTextFill(Color.LIGHTGRAY);
@@ -703,7 +696,6 @@ public class SceneManager {
      *     </li>
      * </ul>
      *
-     * <p>Les boutons sont espacés de 20 pixels et utilisent le style néon/rétro du jeu.</p>
      */
     public void showPauseScene() {
         HBox root = new HBox(20);

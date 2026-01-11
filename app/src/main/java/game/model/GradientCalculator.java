@@ -9,7 +9,6 @@ import java.util.Queue;
  */
 public final class GradientCalculator {
 
-    /** Classe utilitaire : pas d'instances. */
     private GradientCalculator() {}
     
     /**

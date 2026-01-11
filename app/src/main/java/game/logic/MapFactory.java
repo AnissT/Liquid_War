@@ -2,13 +2,7 @@ package game.logic;
 
 import game.model.GameMap;
 import game.model.TileType;
-
 import java.awt.Point;
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 /**
@@ -20,30 +14,12 @@ import java.util.Random;
  *   <li>Des maps prédéfinies avec motifs géométriques (EMPTY, MAZE, ARENA, SYMMETRIC)</li>
  *   <li>Une map avec obstacles aléatoires (RANDOM)</li>
  *   <li>Une map artistique personnalisée (ARTISTIC)</li>
- *   <li>Un chargement depuis fichiers texte (.map) dans resources/maps/</li>
  * </ul>
  * </p>
- *
- * <p><b>Format des fichiers .map :</b></p>
- * <pre>
- * . = case vide (EMPTY)
- * # = mur (WALL)
- *
- * Exemple (10x5) :
- * ##########
- * #........#
- * #..##....#
- * #........#
- * ##########
  * </pre>
  */
 public final class MapFactory {
     
-    /** Caractère représentant une case vide dans les fichiers .map */
-    private static final char EMPTY_CHAR = '.';
-    
-    /** Caractère représentant un mur dans les fichiers .map */
-    private static final char WALL_CHAR = '#';
     
     /** Constructeur privé : classe utilitaire */
     private MapFactory() {}
@@ -158,7 +134,10 @@ public final class MapFactory {
     
     
     /**
-     * Crée une map arène avec bordures épaisses et obstacle en croix au centre.
+     * Crée une map de type arène avec obstacles.
+     * <p>
+     * La map possède des bordures épaisses et un obstacle en croix au centre.
+     * </p>
      */
     private static GameMap createArenaMap(int width, int height) {
         GameMap map = new GameMap(width, height);
@@ -188,7 +167,7 @@ public final class MapFactory {
     }
     
     /**
-     * Crée une map symétrique .
+     * Crée une map symétrique avec obstacles.
      * <p>
      * Les obstacles sont dupliqués en symétrie centrale.
      * </p>
@@ -234,7 +213,6 @@ public final class MapFactory {
     * <p>
     * Les murs sont placés en clusters pour éviter une distribution trop uniforme.
     * </p> 
-    * @param seed graine aléatoire pour la génération
     * @return la carte générée
     */
     private static GameMap createRandomMap(int width, int height) {
@@ -262,10 +240,8 @@ public final class MapFactory {
     return map;
 }
     /**
-     * Crée une map avec un design artistique personnalisé.
+     * Crée une map avec un design artistique 
      * <p>
-     * Cette map présente des formes géométriques esthétiques.
-     * </p>
      */
     private static GameMap createArtisticMap(int width, int height) {
         GameMap map = new GameMap(width, height);

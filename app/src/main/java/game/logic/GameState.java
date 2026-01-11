@@ -5,7 +5,6 @@ import game.model.GameMap;
 import game.model.Player;
 import game.model.TeamColor;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 

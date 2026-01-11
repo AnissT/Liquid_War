@@ -151,7 +151,7 @@ public final class GameFactory {
         Random rnd = new Random(seed);
         int w = map.getWidth();
         int h = map.getHeight();
-        // ========== COMPTER LES CASES LIBRES ==========
+
         int freeTiles = 0;
         for (int x = 0; x < w; x++) {
             for (int y = 0; y < h; y++) {

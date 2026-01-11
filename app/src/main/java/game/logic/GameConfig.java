@@ -20,7 +20,7 @@ import game.model.TeamColor;
  * @param width             largeur de la carte (en tuiles)
  * @param height            hauteur de la carte (en tuiles)
  * @param mapPreset         preset de map prédéfini (EMPTY, MAZE, etc.)
- * @param customMapId             identifiant de la carte (ex: nom de preset). Peut être utilisé plus tard pour charger une carte depuis des ressources.
+ * @param customMapId             identifiant de la carte (ex: nom de preset). 
  * @param particlesPerPlayer nombre de particules à créer par joueur au démarrage
  * @param randomSeed        graine utilisée pour rendre la génération / le placement déterministe si besoin
  * @param localMultiplayer  {@code true} si plusieurs joueurs humains jouent sur la même machine
@@ -70,10 +70,22 @@ public class GameConfig {
             Objects.requireNonNull(controlScheme, "controlScheme");
         }
 
+        /**
+         * Constructeur pratique pour un joueur humain.
+         * @param color
+         * @param scheme
+         * @return
+         */
         public static PlayerConfig human(TeamColor color, ControlScheme scheme) {
             return new PlayerConfig(color, PlayerKind.HUMAN, Difficulty.EASY, scheme);
         }
 
+        /**
+         * Constructeur pratique pour un joueur IA.
+         * @param color
+         * @param difficulty
+         * @return
+         */
         public static PlayerConfig ai(TeamColor color, Difficulty difficulty) {
             return new PlayerConfig(color, PlayerKind.AI, difficulty, ControlScheme.MOUSE);
         }
@@ -88,7 +100,7 @@ public class GameConfig {
     /**
      * Niveau de difficulté.
      * <p>
-     * Utilisé principalement pour sélectionner le comportement des IA.
+     * Utilisé  pour sélectionner le comportement des IA.
      * </p>
      */
     public enum Difficulty {
@@ -103,10 +115,20 @@ public class GameConfig {
         /** Contrôle via le clavier (déplacement discret de la cible). */ KEYS
     }
 
+    /**
+     * Retourne un constructeur de configuration de partie.
+     * @return
+     */
     public static Builder builder() {
         return new Builder();
     }
 
+    /**
+     * Constructeur de configuration de partie.
+     * <p>
+     * Utilise le pattern "Builder" pour faciliter la création d'instances de {@link GameConfig}.
+     * </p> 
+     */
     public static final class Builder {
         private int width = 80;
         private int height = 60;
@@ -117,6 +139,11 @@ public class GameConfig {
         private boolean soundEnabled = true;
         private final List<PlayerConfig> players = new ArrayList<>();
 
+        /**
+         * Définit la largeur de la carte.
+         * @param width
+         * @return
+         */
         public Builder width(int width) {
             if(width <= 0) {
                 throw new IllegalArgumentException("width doit être > 0");
@@ -124,7 +151,11 @@ public class GameConfig {
             this.width = width;
             return this;
         }
-
+        /**
+         * Définit la hauteur de la carte.
+         * @param height
+         * @return
+         */
         public Builder height(int height) { 
             if(height <= 0) {
                 throw new IllegalArgumentException("height doit être > 0");
@@ -133,11 +164,20 @@ public class GameConfig {
             return this;
         }
 
+        /**
+         * Définit l'identifiant de la carte.
+         * @param mapId
+         * @return
+         */
         public Builder mapId(String mapId) {
             this.mapId = mapId;
             return this;
         }
-
+        /**
+         * Définit le nombre de particules par joueur.
+         * @param n
+         * @return
+         */
         public Builder particlesPerPlayer(int n) {
             if(n <= 0) {
                 throw new IllegalArgumentException("particlesPerPlayer doit être > 0");
@@ -145,33 +185,56 @@ public class GameConfig {
             this.particlesPerPlayer = n;
             return this;
         }
-
+        /**
+         * Définit la graine aléatoire.         
+         * @param seed
+         * @return
+         */
         public Builder randomSeed(long seed) {
             this.randomSeed = seed;
             return this;
         }
-
+        /**
+         * Définit si la partie est en multijoueur local.
+         * @param b
+         * @return
+         */
         public Builder localMultiplayer(boolean b) {
             this.localMultiplayer = b;
             return this;
         }
-
+        /**
+         * Définit si le son est activé.
+         * @param b
+         * @return
+         */ 
         public Builder soundEnabled(boolean b) {
             this.soundEnabled = b;
             return this;
         }
-
+        /**
+         * Vide la liste des joueurs.
+         * @return
+         */
         public Builder clearPlayers() {
             this.players.clear();
             return this;
         }
-
+        /**
+         * Ajoute un joueur à la configuration.
+         * @param pc
+         * @return
+         */
         public Builder addPlayer(PlayerConfig pc) {
             this.players.add(Objects.requireNonNull(pc));
             return this;
         }
 
-        /** Pratique si ton menu a “slots” J1..J4. */
+        /**
+         * Définit la liste des joueurs.
+         * @param pcs
+         * @return
+         */
         public Builder setPlayers(List<PlayerConfig> pcs) {
             Objects.requireNonNull(pcs, "players");
             if(pcs.isEmpty()) {
@@ -184,7 +247,10 @@ public class GameConfig {
             this.players.addAll(Objects.requireNonNull(pcs));
             return this;
         }
-
+        /**
+         * Construit la configuration de partie.
+         * @return
+         */
         public GameConfig build() {
             return new GameConfig(this);
         }
