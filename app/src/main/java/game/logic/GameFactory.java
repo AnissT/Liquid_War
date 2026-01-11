@@ -112,9 +112,9 @@ public final class GameFactory {
             default :
                 mapPreset = MapFactory.MapPreset.EMPTY; break;
         }
-        
-        GameMap map = MapFactory.createMap(mapPreset, config.width, config.height, System.nanoTime());
-        
+
+        GameMap map = MapFactory.createMap(mapPreset, config.width, config.height);
+
         List<Player> players = new ArrayList<>();
         Map<TeamColor, TargetController> controllers = new HashMap<>();
 

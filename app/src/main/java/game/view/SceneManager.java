@@ -118,15 +118,7 @@ public class SceneManager {
         return instance;
     }
 
-    // Reprendre une partie existante (pause)
-    public void showGameScene() {
-        if (currentGameScene == null) {
-            // si on n’a pas de partie, on renvoie au menu de start
-            showStartMenu();
-            return;
-        }
-        primaryStage.setScene(currentGameScene.getScene());
-    }
+
 
     // Lancer une nouvelle partie avec une config
     public void showGameScene(GameConfig config) {
@@ -497,12 +489,7 @@ public class SceneManager {
 
         backBtn.setOnAction(e -> {
             SoundManager.getInstance().playButtonClick();
-<<<<<<< HEAD
-            showMainMenu();
-        });
-=======
             showMainMenu();});
->>>>>>> c3377574cf1aaf2916b9ffe32c58bbf79daa6dd7
         startBtn.setOnAction(e -> {
             int numPlayers = numPlayersBox.getValue();
 
@@ -511,7 +498,7 @@ public class SceneManager {
 
             // mapId
             String mapChoice = mapBox.getValue();
-            String mapId = "Aléatoire".equals(mapChoice) ? null : mapChoice;
+            String mapId =  mapChoice;
 
             // difficulté globale pour les IA
             GameConfig.Difficulty aiDiff = parseDifficulty(difficultyBox.getValue());
@@ -602,30 +589,7 @@ public class SceneManager {
 
         VBox centerBox = new VBox(30);
         centerBox.setAlignment(Pos.CENTER);
-
-        HBox sizeRow = new HBox(20);
-        sizeRow.setAlignment(Pos.CENTER);
-        Label sizeLabel = new Label("Taille de la carte :");
-        sizeLabel.setFont(retroFont);
-        sizeLabel.setTextFill(Color.CYAN);
-
-        ComboBox<String> sizeBox = new ComboBox<>();
-        sizeBox.getItems().addAll("Petite", "Moyenne", "Grande");
-        sizeBox.setValue("Grande");
-        styleComboBox(sizeBox); 
-        sizeRow.getChildren().addAll(sizeLabel, sizeBox);
-        String sizeChoice = sizeBox.getValue();
-        switch (sizeChoice) {
-            case "Petite":
-                currentGameScene.setCellSize(2); 
-                break;
-            case "Moyenne":
-                currentGameScene.setCellSize(4);
-                break;      
-            case "Grande":
-                currentGameScene.setCellSize(6);
-                break;
-        }
+        
         HBox soundRow = new HBox(20);
         soundRow.setAlignment(Pos.CENTER);
         Label soundLabel = new Label("Son :");
@@ -638,7 +602,7 @@ public class SceneManager {
         styleComboBox(soundBox);
         soundRow.getChildren().addAll(soundLabel, soundBox);
 
-        centerBox.getChildren().addAll(sizeRow, soundRow);
+        centerBox.getChildren().addAll(soundRow);
         root.setCenter(centerBox);
 
         HBox bottomRow = new HBox(35);
