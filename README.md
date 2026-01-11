@@ -380,54 +380,83 @@ gradlew.bat run
 
 ### Patrons de conception utilisés
 
-**Fabrique statique (MapFactory)** GameMap map = MapFactory.createMap(MapPreset.MAZE, 80, 60);
-    Utilité :
+
+
+**Fabrique statique (MapFactory)** 
+```java
+GameMap map = MapFactory.createMap(MapPreset.MAZE, 80, 60);
+``` 
+Utilité :
 Centralise la création de toutes les cartes possibles.
 Permet de créer des cartes prédéfinies (EMPTY, MAZE, ARENA, SYMMETRIC) ou aléatoires (RANDOM, ARTISTIC) sans exposer la logique interne.
 Facilite l’ajout de nouveaux types de cartes sans modifier le code client.
 
+
+
 **Builder (GameConfig.Builder)** 
+```java
 GameConfig config = GameConfig.builder()
     .width(80)
     .height(60)
     .addPlayer(PlayerConfig.human(TeamColor.RED, ControlScheme.KEYS))
     .particlesPerPlayer(650)
     .build();
+```
 Utilité : 
 Permet de construire des objets complexes (GameConfig) de manière lisible et sûre.
 Assure la validité des paramètres avant la création.
 Facilite la configuration de la partie avec de nombreuses options (dimensions, joueurs, cartes, graine aléatoire, etc.).
 
-**Singleton implicite (SoundManager)**  Centralise la gestion du son (ex: conversion d’une particule) et garantit qu’une seule instance est utilisée dans tout le projet.
+
+
+**Singleton implicite (SoundManager)** 
+
+Centralise la gestion du son (ex: conversion d’une particule) et garantit qu’une seule instance est utilisée dans tout le projet.
+
+
 
 **MVC (Model-View-Controller)** 
+
     Modèle (Model) : GameState, Player, Particule, GameMap
                      Contient l’état de la partie et les règles du jeu.
     Vue (View) : indépendante du moteur 
-                 Contrôleur (Controller) : TargetController, KeyboardTargetController, HumanPointerController, IA 
+    Contrôleur (Controller) : TargetController, KeyboardTargetController, HumanPointerController, IA 
+    
 Bénéfice :
 Séparation claire entre logique et interface.
 Facilite l’extension (ajout de nouvelles vues ou IA) sans impacter le moteur.
  
+
+
 **Immutabilité** 
+
     Les configurations de jeu et de joueur (GameConfig, PlayerConfig) sont immuables :
     Listes et maps internes copiées (List.copyOf, Map.copyOf).
     Garantit que la configuration initiale ne peut pas être modifiée après création.
     Les états des objets du modèle (particules, joueurs) restent modifiables, mais la structure globale du jeu (nombre de joueurs, taille de carte) est protégée.
     Avantage : réduit les effets de bord et facilite le raisonnement sur l’état du jeu lors de la simulation.
 
-**Gestion multithreading**  ExecutorService gradientExecutor = Executors.newVirtualThreadPerTaskExecutor();
+
+
+**Gestion multithreading**  
+```java
+ExecutorService gradientExecutor = Executors.newVirtualThreadPerTaskExecutor();
+```
+
    Chaque gradient est indépendant et calculé dans un thread virtuel, permettant :
    Gain de performance (2-4x selon le nombre de joueurs).
    Simplicité de synchronisation (pas de conflits entre threads car chaque gradient écrit dans sa propre matrice).
    Les actions des particules restent séquentielles afin de préserver les invariants du jeu (énergie totale, nombre de particules).
 
 **Séparation simulation/rendu**
+
 - Thread de simulation : 60 ticks/seconde (logique du jeu)
 - AnimationTimer JavaFX : 60 FPS (affichage)
 - Synchronisation : `synchronized(stateLock)` pour accès concurrent
 
 Avantage : La simulation reste stable même si le rendu ralentit.
+
+
 ---
 ## Problèmes connus et limitations
     
