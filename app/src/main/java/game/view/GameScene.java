@@ -62,7 +62,7 @@ public class GameScene {
     private GameState state;
 
     /** Taille d'une case du jeu en pixels */
-    private static  int CELL = 2;
+    private static  int CELL = 8;
 
     /** Flag thread-safe pour contrôler l'exécution de la simulation */
     private final AtomicBoolean running = new AtomicBoolean(false);
@@ -467,5 +467,9 @@ public class GameScene {
      */
     public Scene getScene() {
         return scene;
+    }
+    
+    public int getCELL() {
+        return CELL;
     }
 }

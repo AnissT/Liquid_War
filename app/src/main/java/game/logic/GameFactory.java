@@ -2,6 +2,7 @@ package game.logic;
 
 import game.logic.GameConfig.ControlScheme;
 import game.logic.GameConfig.PlayerKind;
+import game.logic.MapFactory.MapPreset;
 import game.controller.*;
 import game.model.*;
 
@@ -94,21 +95,26 @@ public final class GameFactory {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(config.players, "players");
 
-        // ========== CRÉATION DE LA MAP VIA MAPFACTORY ==========
-        GameMap map;
-        
-        if (config.customMapId() != null && !config.customMapId().trim().isEmpty()) {
-            // Charger depuis un fichier .map
-            map = MapFactory.loadFromFile(config.customMapId());
-        } else {
-            // Utiliser un preset prédéfini
-            map = MapFactory.createMap(
-                config.mapPreset(),
-                config.width(),
-                config.height(),
-                config.randomSeed()
-            );
+        MapFactory.MapPreset mapPreset;
+        switch (config.mapId) {
+            case "Vide" : 
+                mapPreset = MapFactory.MapPreset.EMPTY; break;
+            case "Labyrinthe" : 
+                mapPreset = MapFactory.MapPreset.MAZE; break;
+            case "Arène" : 
+                mapPreset = MapFactory.MapPreset.ARENA; break;
+            case "Symétrique" : 
+                mapPreset = MapFactory.MapPreset.SYMMETRIC; break;
+            case "Artistique" :
+                mapPreset = MapFactory.MapPreset.ARTISTIC; break;
+            case "Aléatoire" :
+                mapPreset = MapFactory.MapPreset.RANDOM; break;
+            default :
+                mapPreset = MapFactory.MapPreset.EMPTY; break;
         }
+        
+        GameMap map = MapFactory.createMap(mapPreset, config.width, config.height, System.nanoTime());
+        
         List<Player> players = new ArrayList<>();
         Map<TeamColor, TargetController> controllers = new HashMap<>();
 

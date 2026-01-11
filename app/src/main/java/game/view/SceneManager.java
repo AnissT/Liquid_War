@@ -497,7 +497,7 @@ public class SceneManager {
 
         backBtn.setOnAction(e -> {
             SoundManager.getInstance().playButtonClick();
-            showMainMenu());
+            showMainMenu();
         });
         startBtn.setOnAction(e -> {
             int numPlayers = numPlayersBox.getValue();
