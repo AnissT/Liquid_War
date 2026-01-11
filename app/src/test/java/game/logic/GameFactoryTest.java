@@ -14,13 +14,21 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GameFactoryTest {
     @Test
     void createBuildsPlayersControllersAndSpawnsParticles() {
-        GameConfig config = new GameConfig(10, 8, MapFactory.MapPreset.MAZE, null, 15, 123L, true, false,
-                List.of(
-                        new GameConfig.PlayerConfig(TeamColor.RED, PlayerKind.HUMAN, Difficulty.EASY, ControlScheme.MOUSE),
-                        new GameConfig.PlayerConfig(TeamColor.BLUE, PlayerKind.AI, Difficulty.MEDIUM, ControlScheme.MOUSE)
-                )
+        List<GameConfig.PlayerConfig> pcs = List.of(
+                new GameConfig.PlayerConfig(TeamColor.RED, PlayerKind.HUMAN, Difficulty.EASY, ControlScheme.MOUSE),
+                new GameConfig.PlayerConfig(TeamColor.BLUE, PlayerKind.AI, Difficulty.MEDIUM, ControlScheme.MOUSE)
         );
-        assertTrue((config.particlesPerPlayer() * config.players().size()) <= (config.width() * config.height()));
+        GameConfig config = GameConfig.builder()
+                .width(10)
+                .height(8)
+                .mapId("MAZE")              // ou null
+                .particlesPerPlayer(15)
+                .randomSeed(123L)
+                .localMultiplayer(true)
+                .soundEnabled(false)
+                .setPlayers(pcs)
+                .build();
+        assertTrue((config.particlesPerPlayer * config.players.size()) <= (config.width * config.height));
         GameState state = GameFactory.create(config);
         assertEquals(10, state.getMap().getWidth());
         assertEquals(8, state.getMap().getHeight());

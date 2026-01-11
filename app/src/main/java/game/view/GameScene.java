@@ -470,5 +470,9 @@ public class GameScene {
     public int getCELL() {
         return CELL;
     }
+
+    public void setCellSize(int CELL) {
+        GameScene.CELL = CELL;
+    }
     
 }
