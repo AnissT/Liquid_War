@@ -1,6 +1,9 @@
 package game.logic;
 
 import java.util.ArrayList;
+import game.logic.MapFactory.MapPreset;
+import game.model.TeamColor;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -16,7 +19,8 @@ import game.model.TeamColor;
  *
  * @param width             largeur de la carte (en tuiles)
  * @param height            hauteur de la carte (en tuiles)
- * @param mapId             identifiant de la carte (ex: nom de preset). Peut être utilisé plus tard pour charger une carte depuis des ressources.
+ * @param mapPreset         preset de map prédéfini (EMPTY, MAZE, etc.)
+ * @param customMapId             identifiant de la carte (ex: nom de preset). Peut être utilisé plus tard pour charger une carte depuis des ressources.
  * @param particlesPerPlayer nombre de particules à créer par joueur au démarrage
  * @param randomSeed        graine utilisée pour rendre la génération / le placement déterministe si besoin
  * @param localMultiplayer  {@code true} si plusieurs joueurs humains jouent sur la même machine
