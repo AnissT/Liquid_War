@@ -497,8 +497,12 @@ public class SceneManager {
 
         backBtn.setOnAction(e -> {
             SoundManager.getInstance().playButtonClick();
+<<<<<<< HEAD
             showMainMenu();
         });
+=======
+            showMainMenu();});
+>>>>>>> c3377574cf1aaf2916b9ffe32c58bbf79daa6dd7
         startBtn.setOnAction(e -> {
             int numPlayers = numPlayersBox.getValue();
 
@@ -607,10 +611,21 @@ public class SceneManager {
 
         ComboBox<String> sizeBox = new ComboBox<>();
         sizeBox.getItems().addAll("Petite", "Moyenne", "Grande");
-        sizeBox.setValue("Moyenne");
+        sizeBox.setValue("Grande");
         styleComboBox(sizeBox); 
         sizeRow.getChildren().addAll(sizeLabel, sizeBox);
-
+        String sizeChoice = sizeBox.getValue();
+        switch (sizeChoice) {
+            case "Petite":
+                currentGameScene.setCellSize(2); 
+                break;
+            case "Moyenne":
+                currentGameScene.setCellSize(4);
+                break;      
+            case "Grande":
+                currentGameScene.setCellSize(6);
+                break;
+        }
         HBox soundRow = new HBox(20);
         soundRow.setAlignment(Pos.CENTER);
         Label soundLabel = new Label("Son :");
