@@ -23,6 +23,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import game.audio.SoundManager;
 import java.awt.Point;
+import java.security.PublicKey;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -62,7 +63,7 @@ public class GameScene {
     private GameState state;
 
     /** Taille d'une case du jeu en pixels */
-    private static  int CELL = 2;
+    private   int CELL = 2;
 
     /** Flag thread-safe pour contrôler l'exécution de la simulation */
     private final AtomicBoolean running = new AtomicBoolean(false);
@@ -467,5 +468,13 @@ public class GameScene {
      */
     public Scene getScene() {
         return scene;
+    }
+    /**
+     * Définit la taille d'une cellule du jeu en pixels.
+     *
+     * @param size taille de la cellule
+     */
+    public void setCellSize(int size) {
+        this.CELL = size;
     }
 }
