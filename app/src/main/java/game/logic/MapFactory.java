@@ -286,44 +286,38 @@ public final class MapFactory {
     }
     
     /**
-     * Crée une map avec obstacles aléatoires.
-     * <p>
-     * Les murs sont placés en clusters pour éviter une distribution trop uniforme.
-     * </p> 
-     * @param seed graine aléatoire pour la génération
-     */
+    * Crée une map avec obstacles aléatoires.
+    * <p>
+    * Les murs sont placés en clusters pour éviter une distribution trop uniforme.
+    * </p> 
+    * @param seed graine aléatoire pour la génération
+    * @return la carte générée
+    */
     private static GameMap createRandomMap(int width, int height, long seed) {
-        GameMap map = new GameMap(width, height);
-        Random rnd = new Random(seed);
-        
-        addBorders(map);
-        
-        // Densité : 5% de la surface en murs
-        int totalCells = width * height;
-        int numWallClusters = (int) (totalCells * 0.01); // Nombre de clusters
-        
-        for (int i = 0; i < numWallClusters; i++) {
-            int centerX = rnd.nextInt(width - 10) + 5;
-            int centerY = rnd.nextInt(height - 10) + 5;
-            int clusterSize = rnd.nextInt(5) + 3; // 3 à 7 cases
-            
-            // Créer un cluster de murs
-            for (int dx = -clusterSize / 2; dx <= clusterSize / 2; dx++) {
-                for (int dy = -clusterSize / 2; dy <= clusterSize / 2; dy++) {
-                    int x = centerX + dx;
-                    int y = centerY + dy;
-                    
-                    if (x > 0 && x < width - 1 && y > 0 && y < height - 1) {
-                        if (rnd.nextDouble() < 0.7) {
-                            map.setTileAt(new Point(x, y), TileType.WALL);
-                        }
-                    }
-                }
+    GameMap map = new GameMap(width, height);
+    Random rnd = new Random(seed);
+
+    addBorders(map);
+
+    // Nombre de blocs de murs
+    int numWallBlocks = (width * height) / 75;
+
+    for (int i = 0; i < numWallBlocks; i++) {
+        int blockWidth = rnd.nextInt(4) + 3;  // 3 à 6 cases
+        int blockHeight = rnd.nextInt(4) + 3; // 3 à 6 cases
+        int x0 = rnd.nextInt(width - blockWidth - 2) + 1;
+        int y0 = rnd.nextInt(height - blockHeight - 2) + 1;
+
+        // Remplir le bloc complètement
+        for (int x = x0; x < x0 + blockWidth; x++) {
+            for (int y = y0; y < y0 + blockHeight; y++) {
+                map.setTileAt(new Point(x, y), TileType.WALL);
             }
         }
-        
-        return map;
     }
+
+    return map;
+}
     /**
      * Crée une map avec un design artistique personnalisé.
      * <p>
